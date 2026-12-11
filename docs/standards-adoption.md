@@ -74,6 +74,26 @@ line); adopt `MARKETING_VERSION = 1.0.0` and `SWIFT_VERSION = 6.0`.
   the 9 findings that predate adoption, so `swiftlint --baseline .swiftlint.baseline` reports
   only new ones.
 
+## What remains
+
+- **App Store Connect version.** `MARKETING_VERSION` is now `1.0.0`. If the App Store Connect
+  record was created as version `1.0`, change it to `1.0.0` (or the upload will be filed
+  under a different version).
+- **Lint findings in the baseline**, to fix when the code is next touched:
+  - `HealthKitManager.swift`: four force unwraps (lines 91, 92, 94, 462), which `AGENTS.md`
+    also discourages, and a class body of 360 lines (limit 350).
+  - `AboutView.swift`: three long lines (59, 64, 69).
+  - `ZoneHistoryChart.swift:56`: a three-member tuple; a small struct would read better.
+  Fixed findings drop out of the baseline when it is rewritten.
+- **`.copier-answers.yml` points at the local clone** (`_src_path: ~/apps/dev-standards`), so
+  `copier update` only works on this Mac. Once dev-standards is on GitHub, an update from
+  `gh:steveroe317/dev-standards` will record that instead.
+- **Release:** tag `v1.0.0` on the commit that ships, and move the `[Unreleased]` changelog
+  entries under a dated `## [1.0.0]` heading (`/dev-standards:release`).
+- **Readiness doc:** refresh `docs/app-store-readiness.md` with `/dev-standards:store-readiness`
+  before submitting (gap 16).
+- **dev-standards repo:** tick the zone-scope items in `handbook/adoption.md`.
+
 ## Found along the way (not part of the adoption)
 
 - `ZoneScope/AppIcon/` is a tracked, byte-identical copy of `ZoneScope/AppIcon.icon/`. Because
