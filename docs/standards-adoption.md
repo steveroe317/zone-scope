@@ -66,11 +66,16 @@ line); adopt `MARKETING_VERSION = 1.0.0` and `SWIFT_VERSION = 6.0`.
   `docs/architecture.md` file structure and build-configuration sections brought up to date
   (it claimed every `buildSettings` block was empty); `CHANGELOG.md` started with the 1.0.0
   feature set under `[Unreleased]`; README gains build, documentation and license sections.
-- [ ] Layer 4: build settings out of `project.pbxproj`
+- [x] Layer 4: build settings out of `project.pbxproj`. Removed the duplicate project-level
+  `DEVELOPMENT_TEAM`; moved `ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES` to
+  `ZoneScope.xcconfig`. All `buildSettings` blocks empty; build-settings diff shows no change
+  for any target/configuration. Tests pass; Production archive succeeds.
 - [ ] Layer 5: lint configuration and baseline
 
 ## Found along the way (not part of the adoption)
 
 - `ZoneScope/AppIcon/` is a tracked, byte-identical copy of `ZoneScope/AppIcon.icon/`. Because
   `ZoneScope/` is a synchronized folder, it is probably copied into the app bundle as loose
-  files. Likely safe to delete; check in Xcode that the icon still shows.
+  files. Confirmed: an unsigned archive contains `icon.json`, `bar chart.svg` and
+  `magnifying glass.svg` loose at the bundle root. Likely safe to delete; check in Xcode that
+  the icon still shows.

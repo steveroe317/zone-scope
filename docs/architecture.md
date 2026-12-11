@@ -90,10 +90,8 @@ can `@testable import ZoneScope`.
 
 ### Build configuration
 
-Following [`SCHEMES.md`](../SCHEMES.md), build settings live in `Config/`. The
-`buildSettings` blocks in `project.pbxproj` should be empty; two settings are still
-there (`DEVELOPMENT_TEAM` at project level, which repeats `Project-Shared`, and
-`ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS` on the app target).
+Following [`SCHEMES.md`](../SCHEMES.md), every build setting lives in `Config/`, and
+all `buildSettings` blocks in `project.pbxproj` are empty:
 
 - `Project-Debug.xcconfig` / `Project-Release.xcconfig` (managed by dev-standards):
   the project's base configurations. They include `Project-Shared` and add the
