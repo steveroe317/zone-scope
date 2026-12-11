@@ -86,7 +86,8 @@ Must be fixed before submission.
       - EU trader status, if the app will be distributed in the EU.
 
       See the checklist below.
-- [ ] **Version in App Store Connect.** The build now says `1.0.0` (it was `1.0` until the
+- [x] **Version in App Store Connect.** *Fixed 2026-12-10: the App Store Connect version is
+      `1.0.0`, matching the build.* The build now says `1.0.0` (it was `1.0` until the
       2026-12-10 standards adoption). If the App Store Connect version was created as `1.0`, rename
       it to `1.0.0` so the build attaches to it.
 
@@ -134,7 +135,7 @@ Things App Review could reasonably reject or question.
 | Item | Status | Note |
 |---|---|---|
 | Bundle ID / application ID | ✅ | `com.roedesigns.zonescope`; App ID registered with HealthKit (2026-11-20) |
-| Version / build number | ✅ | `1.0.0` (1); set once in `Config/Project-App.xcconfig`. Check App Store Connect matches (blocker above) |
+| Version / build number | ✅ | `1.0.0` (1); set once in `Config/Project-App.xcconfig`. App Store Connect version matches (recorded 2026-12-10) |
 | App icon (all platforms) | ✅ | Icon Composer `AppIcon.icon` with a dark variant; compiled into `Assets.car`. The stray copy that put loose icon files in the bundle was removed 2026-12-10 |
 | Usage-description strings | ✅ | `NSHealthShareUsageDescription` names workouts, heart rate, resting heart rate and date of birth, and why (updated 2026-12-10). No other permission-protected APIs are used |
 | Privacy manifest | ✅ | No tracking, no collected data, `UserDefaults` reason `CA92.1` for `@AppStorage`. No other required-reason APIs found (no file timestamps, system boot time, disk space or keyboard APIs) |
@@ -159,7 +160,7 @@ Things App Review could reasonably reject or question.
 
 - [x] Developer Program membership on team `D566793B9V`, App ID registered, app record created
       (recorded 2026-11-20)
-- [ ] App version is `1.0.0`
+- [x] App version is `1.0.0` (recorded 2026-12-10)
 - [ ] App Privacy label completed: **Data Not Collected** (nothing leaves the device; the privacy
       manifest agrees)
 - [ ] Age-rating questionnaire, including "Shared Location" and "Dating and Relationships" (both No)
@@ -216,7 +217,7 @@ Not rejection-causing on their own, but still open:
 5. Capture screenshots on a real iPhone (6.9") and iPad (13") with Health data, and record a
    short demo video for the review notes.
 6. In App Store Connect:
-   - set the version to `1.0.0`;
+   - ~~set the version to `1.0.0`~~ (done 2026-12-10);
    - fill in the description, keywords, support URL, category, privacy label ("Data Not
      Collected"), age rating and EU trader status;
    - write the review notes.
