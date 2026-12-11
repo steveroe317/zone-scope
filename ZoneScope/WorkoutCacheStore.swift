@@ -43,13 +43,13 @@ nonisolated enum WorkoutCacheStore {
             let data = try Data(contentsOf: url)
             let payload = try PropertyListDecoder().decode(Payload.self, from: data)
             guard payload.version == schemaVersion else {
-                Signposts.logger.notice(
+                Signposts.logger.debug(
                     "Cache schema \(payload.version, privacy: .public) ≠ \(schemaVersion, privacy: .public); rebuilding"
                 )
                 try? FileManager.default.removeItem(at: url)
                 return [:]
             }
-            Signposts.logger.notice("""
+            Signposts.logger.debug("""
                 Loaded cache: \(payload.workouts.count, privacy: .public) workouts, \
                 \(data.count / 1024, privacy: .public) KB
                 """)
@@ -58,7 +58,7 @@ nonisolated enum WorkoutCacheStore {
             Signposts.logger.notice("No cache file yet; building from HealthKit")
             return [:]
         } catch {
-            Signposts.logger.notice("Cache unreadable (\(error.localizedDescription, privacy: .public)); rebuilding")
+            Signposts.logger.notice("Cache unreadable (\(error.localizedDescription, privacy: .private)); rebuilding")
             try? FileManager.default.removeItem(at: url)
             return [:]
         }
@@ -88,12 +88,12 @@ nonisolated enum WorkoutCacheStore {
             values.isExcludedFromBackup = true
             try? excluded.setResourceValues(values)
 
-            Signposts.logger.notice("""
+            Signposts.logger.debug("""
                 Saved cache: \(workouts.count, privacy: .public) workouts, \
                 \(data.count / 1024, privacy: .public) KB
                 """)
         } catch {
-            Signposts.logger.notice("Cache save failed: \(error.localizedDescription, privacy: .public)")
+            Signposts.logger.notice("Cache save failed: \(error.localizedDescription, privacy: .private)")
         }
     }
 }

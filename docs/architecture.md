@@ -402,7 +402,11 @@ The read path is instrumented with `OSSignposter` intervals — `Startup`,
 `Fetch zone data`, `Workout metadata query`, `Heart-rate queries` (with a nested
 `Heart-rate query` per workout), `Resting heart-rate query`, and `Recompute series` —
 plus `Logger` summary lines with phase timings and workout/sample counts. All values are
-logged `.public`, so Console shows real numbers.
+logged `.public`, so Console shows real numbers. Lines that carry workout or sample counts
+(the fetch summary and cache load/save) log at `.debug`, so they aren't persisted to the
+system log: stream them live in Console with debug messages included. The startup lines
+and cache errors stay at `.notice`; the cache errors log their description `.private`,
+since it can include a file path.
 
 `Load cache` and `Save cache` intervals cover the persistence layer. Read it all in
 Console (filter subsystem `com.roedesigns.zonescope`) or with the **os_signpost**

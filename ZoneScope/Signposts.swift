@@ -14,9 +14,11 @@ import OSLog
 ///
 /// - **Console.app** — connect the device, filter on subsystem `com.roedesigns.zonescope`,
 ///   and read the `Startup began` / `Startup completed…` / `Fetched zone data…` summary
-///   lines. Every value is logged `.public` so it isn't redacted, and the summaries use
-///   `.notice` (the default level) so they appear without enabling "Include Info
-///   Messages" and are persisted to disk for later inspection.
+///   lines. Every value is logged `.public` so it isn't redacted. The startup lines use
+///   `.notice` and are persisted; lines carrying workout or sample counts use `.debug`,
+///   so they aren't persisted to the system log. Stream them live with "Include Debug
+///   Messages" enabled. The exception to `.public` is cache error descriptions, logged
+///   `.private` because they can include a file path.
 /// - **Instruments** — profile the app with a Blank template plus the **os_signpost**
 ///   instrument, filtered to the same subsystem. The nested intervals show where the
 ///   time goes: the per-workout `Heart-rate query` spans dominate a cold launch today,

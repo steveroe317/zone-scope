@@ -143,7 +143,7 @@ Things App Review could reasonably reject or question.
 | Platform coverage | ✅ | `UIDeviceFamily` 1, 2; `CFBundleSupportedPlatforms` iPhoneOS only, so no Mac, Vision or TV build exists. Minimum iOS 26.0 |
 | Health data storage | ✅ | Workout cache uses complete file protection and is excluded from backup (5.1.3(ii)); nothing is sent off the device |
 | Release build / production config | ✅ | Production archive succeeds with `VALIDATE_PRODUCT = YES`; no `#if DEBUG` code, `print` calls or test endpoints. Built with Xcode 27.2, above the Xcode 26 minimum |
-| Logging | ⚠️ | Workout and sample counts are logged at `.notice` with `privacy: .public` (`HealthKitManager.swift:302-310`, `WorkoutCacheStore.swift:46-61, 91`). These are counts, not health values, but they persist in the system log; lower them to `.debug` or mark them private |
+| Logging | ✅ | *Fixed 2026-12-10: the lines with workout and sample counts (fetch summary, cache load, save and schema mismatch) now log at `.debug`, so they aren't persisted to the system log; they still show when streaming live in Console.* The cache error lines (`WorkoutCacheStore.swift:61, 96`) stay at `.notice` but log the error description `.private`, since it can include a file path. The remaining `.notice` lines carry only startup timing and phase. Originally: counts were logged at `.notice` with `privacy: .public` (`HealthKitManager.swift:302-310`, `WorkoutCacheStore.swift:46-61, 91`); not health values, but persisted |
 
 ## Store assets
 

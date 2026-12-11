@@ -299,7 +299,7 @@ final class HealthKitManager {
 
         let finished = clock.now
         signposter.endInterval("Fetch zone data", fetchInterval)
-        Signposts.logger.notice("""
+        Signposts.logger.debug("""
             Fetched zone data in \(Signposts.milliseconds(started, finished), format: .fixed(precision: 1), privacy: .public) ms — \
             \(currentWorkouts.count, privacy: .public) workouts in window, \
             \(workoutsToFetch.count, privacy: .public) needed heart-rate queries \
