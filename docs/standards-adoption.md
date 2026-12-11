@@ -62,6 +62,15 @@ line); adopt `MARKETING_VERSION = 1.0.0` and `SWIFT_VERSION = 6.0`.
   `.claude/settings.local.json` untracked. Build-settings diff, all four target/configuration
   pairs: only `SWIFT_VERSION` 6.3 → 6.0, `MARKETING_VERSION` 1.0 → 1.0.0 and (Release)
   `VALIDATE_PRODUCT` NO → YES. Tests pass (7/7); Production archive succeeds.
-- [ ] Layer 3: CLAUDE.md and docs
+- [x] Layer 3: CLAUDE.md and docs. `CLAUDE.md` in the template's shape with both exceptions;
+  `docs/architecture.md` file structure and build-configuration sections brought up to date
+  (it claimed every `buildSettings` block was empty); `CHANGELOG.md` started with the 1.0.0
+  feature set under `[Unreleased]`; README gains build, documentation and license sections.
 - [ ] Layer 4: build settings out of `project.pbxproj`
 - [ ] Layer 5: lint configuration and baseline
+
+## Found along the way (not part of the adoption)
+
+- `ZoneScope/AppIcon/` is a tracked, byte-identical copy of `ZoneScope/AppIcon.icon/`. Because
+  `ZoneScope/` is a synchronized folder, it is probably copied into the app bundle as loose
+  files. Likely safe to delete; check in Xcode that the icon still shows.

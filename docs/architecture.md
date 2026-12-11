@@ -62,17 +62,26 @@ ZoneScope/
 │   ├── Signposts.swift            # os_signpost / Logger instrumentation for fetch cost
 │   ├── TimeFormatting.swift       # formatTime() free function
 │   ├── ZoneScope.entitlements     # HealthKit entitlement
-│   └── Assets.xcassets/           # App icon, accent color
+│   ├── PrivacyInfo.xcprivacy      # Privacy manifest (no tracking; UserDefaults reason)
+│   ├── AppIcon.icon/              # App icon (Icon Composer)
+│   └── Assets.xcassets/           # Accent color
 ├── ZoneScopeTests/                # Swift Testing unit tests (hosted in the app)
-├── Config/                        # .xcconfig files — all build settings live here
+├── Config/                        # .xcconfig files: build settings (see below)
 ├── ZoneScope.xcodeproj/           # Xcode project: app + unit test target,
 │                                  #   ZoneScope-Development / -Production schemes
 ├── ZoneScope.xctestplan           # Test plan used by ZoneScope-Development
-├── design/                        # App-icon concepts (SVG / Pixelmator source)
+├── design/                        # App-icon concepts (SVG)
 ├── docs/
 │   ├── architecture.md            # This document
-│   └── code-reviews/              # Dated code-review reports
-├── AGENTS.md / CLAUDE.md          # Swift/SwiftUI style guidelines for AI agents
+│   ├── app-store-readiness.md     # Store-submission audit
+│   ├── privacy-policy.md          # Source of the published privacy policy
+│   ├── standards-adoption.md      # dev-standards adoption notes
+│   ├── plans/                     # Design plans for upcoming work
+│   └── code-reviews/              # Dated code reviews, YYYY-MM-DD.md
+├── CLAUDE.md                      # Agent entry point: commands, exceptions
+├── STANDARDS.md / AGENTS.md /     # dev-standards rules (managed by Copier)
+│   SCHEMES.md / .swiftlint.yml
+└── CHANGELOG.md                   # Notable changes per release
 ```
 
 There is one application target, `ZoneScope` (iPhone and iPad), and one unit test
@@ -81,15 +90,22 @@ can `@testable import ZoneScope`.
 
 ### Build configuration
 
-Following [`SCHEMES.md`](../SCHEMES.md), every build setting lives in `Config/`, and
-all `buildSettings` blocks in `project.pbxproj` are empty:
+Following [`SCHEMES.md`](../SCHEMES.md), build settings live in `Config/`. The
+`buildSettings` blocks in `project.pbxproj` should be empty; two settings are still
+there (`DEVELOPMENT_TEAM` at project level, which repeats `Project-Shared`, and
+`ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS` on the app target).
 
-- `Project-Shared.xcconfig`: platform, signing team, Swift language and
-  concurrency settings, and compiler warnings shared by every target.
-- `Project-Debug.xcconfig` / `Project-Release.xcconfig`: include the shared file
-  and add the per-configuration optimization and debug-info settings.
-- `ZoneScope.xcconfig` / `ZoneScopeTests.xcconfig`: per-target identity,
-  Info.plist keys, entitlements, and the test host.
+- `Project-Debug.xcconfig` / `Project-Release.xcconfig` (managed by dev-standards):
+  the project's base configurations. They include `Project-Shared` and add the
+  per-configuration optimization and debug-info settings.
+- `Project-Shared.xcconfig` (managed): signing team, Swift language settings and
+  compiler warnings shared by every target. It includes `Project-App` last.
+- `Project-App.xcconfig` (app-owned): iPhone and iPad only, the iOS 26.0
+  deployment target, project-wide `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`
+  (the tests rely on it), and `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` for
+  every target.
+- `ZoneScope.xcconfig` / `ZoneScopeTests.xcconfig` (app-owned): per-target
+  identity, Info.plist keys, entitlements, and the test host.
 
 `Config/` sits outside the synchronized `ZoneScope/` folder on purpose. Anything
 placed inside `ZoneScope/` gets copied into the app bundle.
@@ -99,6 +115,9 @@ There are two shared schemes, split by environment:
 - **ZoneScope-Development** builds the app and tests. Run, Test, and Analyze use
   Debug; Profile and Archive use Release. Tests run from `ZoneScope.xctestplan`.
 - **ZoneScope-Production** is for archiving only (Release) and builds no tests.
+
+The two schemes share the `Debug` and `Release` configurations; no setting differs
+between the environments.
 
 ## Layered design
 
