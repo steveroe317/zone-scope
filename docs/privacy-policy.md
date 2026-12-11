@@ -1,10 +1,10 @@
 # ZoneScope Privacy Policy
 
-_Last updated: 2026-08-15_
+_Last updated: 2026-12-10_
 
 > **Note for maintainers:** this is the source text for the privacy policy that must be
-> hosted at a public URL and entered in App Store Connect. Replace the contact address
-> below before publishing. Keep this file and the hosted page in sync.
+> hosted at a public URL and entered in App Store Connect. The privacy policy is hosted
+> at https://www.roedesigns.com/zone-scope/privacy-policy
 
 ## Summary
 

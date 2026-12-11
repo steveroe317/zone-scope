@@ -72,12 +72,10 @@ Must be fixed before submission.
 - [ ] **Screenshots.** At least one 6.9" iPhone screenshot (1320 × 2868, 1290 × 2796 or
       1260 × 2736) and one 13" iPad screenshot (2064 × 2752 or 2048 × 2732), with no alpha channel.
       They must come from real devices with real Health data, because the Simulator has none.
-- [ ] **Privacy policy URL.** Guidelines 5.1.1 and 5.1.3 require a privacy policy, and every app
-      needs its URL in App Store Connect. The August assessment ticked "host the policy" but also
-      said it still needed a public URL. The URL isn't recorded anywhere in the repo, and
-      `docs/privacy-policy.md` still tells maintainers to "replace the contact address" (already
-      done: `privacy@roedesigns.com`). Confirm the page is live, record the URL in this document,
-      and remove the stale note.
+- [x] **Privacy policy URL.** Guidelines 5.1.1 and 5.1.3 require a privacy policy, and every app
+      needs its URL in App Store Connect. The URL is
+      https://www.roedesigns.com/zone-scope/privacy-policy
+      which is live and recorded in App Store Connect.
 - [ ] **App Store Connect metadata.** These are required to submit and none are recorded as done:
       - description, keywords and support URL;
       - category (Health & Fitness);
