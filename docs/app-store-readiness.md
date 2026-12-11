@@ -55,8 +55,8 @@ Must be fixed before submission.
 
 - [x] **Denied access and empty Health both end at "No Workout Data".** *Fixed 2026-12-10:
       `NoHealthDataView` replaces every mode when there is no heart-rate data at all, and
-      returning to the foreground refetches while there is none. Still to do: check it on a real
-      iPhone and iPad with access denied, and confirm the Settings path on iOS 26.* HealthKit hides
+      returning to the foreground refetches while there is none. Checked on a real iPhone and
+      iPad with access denied, and the Settings path confirmed on iOS 26.* HealthKit hides
       read-authorization denial on purpose, so `activate()` sets `accessPhase = .ready` either way
       and every query returns nothing. The user then sees `NoWorkoutDataView`: "No workouts with
       heart rate data found for this period." That screen has no explanation and no way forward.
@@ -205,7 +205,7 @@ Not rejection-causing on their own, but still open:
 
 ## Prioritized actions
 
-1. *(Done 2026-12-10; still to check on devices.)* Build a real first-run / no-data state that covers denied access and empty Health, with
+1. *(Done 2026-12-10; checked on devices.)* Build a real first-run / no-data state that covers denied access and empty Health, with
    instructions for each. Check it on iPhone and iPad with access denied.
 2. *(Done 2026-12-10.)* Reword `NSHealthShareUsageDescription` and the `AuthPromptView` text to name resting heart rate
    and date of birth.
