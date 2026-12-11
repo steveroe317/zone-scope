@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes to ZoneScope are listed here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
+follow [Semantic Versioning](https://semver.org).
+
+## [Unreleased]
+
+Nothing has been released yet. This section collects what 1.0.0 will ship, summarized from
+the git history (March to December 2026).
+
+### Added
+- Time in each of five heart-rate zones, computed from Apple Health workouts and heart-rate
+  samples with the Heart Rate Reserve (Karvonen) method. Max HR is estimated from age
+  (190 bpm if Health has no birth date); resting HR comes from Health (60 bpm if none).
+- Day and Week modes: swipeable carousels of dated cards, with a 24-hour chart on day cards
+  and a 7-day chart on week cards. Weeks start on Monday. Cards share one chart scale and
+  show an average "high water mark" background.
+- Trends mode: a stacked-bar chart with one bar per day over 90 days, or one bar per week
+  over a year.
+- Per-zone filter to show or hide zones; at least one zone always stays visible.
+- About sheet with a health disclaimer that states the max and resting heart-rate fallbacks.
+- Workout cache kept between launches, so a cold launch skips the full HealthKit backfill.
+- Privacy manifest, export-compliance declaration and a privacy policy.
+- iPhone and iPad support, iOS 26.0 or later.
+
+### Changed
+
+### Fixed

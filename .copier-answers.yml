@@ -1,0 +1,12 @@
+# Changes here will be overwritten by Copier; do not edit by hand
+_commit: v1.0.0
+_src_path: /Users/steveroe/apps/dev-standards
+app_name: ZoneScope
+bundle_id: com.roedesigns.zonescope
+config_dir: Config
+copyright_years: '2026'
+description: Shows how much time you spent in each heart-rate training zone, from
+    your Apple Health workouts.
+development_team: D566793B9V
+platform: swiftui
+shipped_platforms: iOS, iPadOS

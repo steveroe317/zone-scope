@@ -23,19 +23,32 @@ has no birth date), and resting HR is read from Health (60 bpm if none is record
 
 ## Requirements
 
+- Xcode 26 or later (Swift 6 language mode, SwiftUI)
 - iOS 26.0+, iPhone and iPad
-- Swift 6.3 / SwiftUI
-- A device with Apple Health workout + heart-rate data (HealthKit is unavailable
-  in the Simulator)
+- A device with Apple Health workout + heart-rate data (HealthKit has no such
+  data in the Simulator)
 
 No third-party dependencies.
 
-## Architecture
+## Building and running
 
-See [`docs/architecture.md`](docs/architecture.md) for a walkthrough of the file
-layout, the HealthKit data pipeline, and the app's design.
+Open `ZoneScope.xcodeproj` and run the `ZoneScope-Development` scheme. Build
+settings live in `Config/*.xcconfig`; see [`SCHEMES.md`](SCHEMES.md). The
+`design/` folder holds app-icon concept artwork and isn't part of the build.
+
+## Documentation
+
+- [Architecture](docs/architecture.md): file layout, the HealthKit data
+  pipeline, and the app's design
+- [Changelog](CHANGELOG.md)
+- [App Store readiness](docs/app-store-readiness.md)
+- [Privacy policy](docs/privacy-policy.md)
 
 ## Privacy
 
 ZoneScope is read-only and fully on-device: it requests Health **read** access
 only, writes nothing back, and has no network, accounts, or analytics.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

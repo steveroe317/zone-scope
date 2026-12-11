@@ -1,9 +1,6 @@
-//
-//  Project-Debug.xcconfig
-//  ZoneScope
-//
-//  Project-level settings for the Debug configuration (Run, Test, Analyze).
-//
+// Project-Debug.xcconfig
+// Managed by dev-standards. `copier update` replaces this file, so don't edit it here.
+// Set as the project-level base configuration for Debug.
 
 #include "Project-Shared.xcconfig"
 

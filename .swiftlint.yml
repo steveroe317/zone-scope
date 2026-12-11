@@ -1,0 +1,132 @@
+# .swiftlint.yml
+# Managed by dev-standards. `copier update` merges template changes into this file;
+# app-specific changes are kept, but record the reason under "Exceptions" in CLAUDE.md.
+#
+# The custom rules below turn the AGENTS.md "always / never" rules into lint checks,
+# so they are enforced by tooling instead of only by instructions.
+#
+# Adopting in an existing app: run `swiftlint --write-baseline .swiftlint.baseline`
+# once, then `swiftlint --baseline .swiftlint.baseline` reports only new violations.
+
+excluded:
+  - DerivedData
+  - .build
+  - "*/.build"
+  - "Packages/*/.build"
+
+opt_in_rules:
+  - contains_over_first_not_nil
+  - empty_count
+  - first_where
+  - force_unwrapping
+  - redundant_nil_coalescing
+  - sorted_first_last
+  - toggle_bool
+
+disabled_rules:
+  - todo
+
+line_length:
+  warning: 160
+  error: 250
+  ignores_comments: true
+  ignores_urls: true
+
+identifier_name:
+  min_length: 1
+  excluded: [id, x, y, z, i, j, k, dx, dy, t]
+
+file_length:
+  warning: 600
+  error: 1200
+
+function_body_length:
+  warning: 80
+  error: 200
+
+custom_rules:
+  foreground_color:
+    name: "foregroundStyle"
+    regex: '\.foregroundColor\('
+    message: "Use foregroundStyle() instead of foregroundColor()."
+    severity: warning
+  corner_radius_modifier:
+    name: "clipShape for corners"
+    regex: '\.cornerRadius\('
+    message: "Use clipShape(.rect(cornerRadius:)) instead of cornerRadius()."
+    severity: warning
+  tab_item:
+    name: "Tab API"
+    regex: '\.tabItem\s*[\({]'
+    message: "Use the Tab API instead of tabItem()."
+    severity: warning
+  gcd_main_queue:
+    name: "No GCD main queue"
+    regex: 'DispatchQueue\.main'
+    message: "Use Swift concurrency (MainActor / Task) instead of DispatchQueue.main."
+    severity: warning
+  legacy_observation:
+    name: "Use @Observable"
+    regex: '(:\s*ObservableObject\b|@(Published|StateObject|ObservedObject|EnvironmentObject)\b)'
+    message: "Use @Observable classes with @State / @Bindable / @Environment instead of ObservableObject and its property wrappers."
+    severity: warning
+  task_sleep_nanoseconds:
+    name: "Task.sleep(for:)"
+    regex: 'Task\.sleep\(nanoseconds:'
+    message: "Use Task.sleep(for:) instead of Task.sleep(nanoseconds:)."
+    severity: warning
+  navigation_view:
+    name: "NavigationStack"
+    regex: '\bNavigationView\b'
+    message: "Use NavigationStack instead of NavigationView."
+    severity: warning
+  legacy_formatter:
+    name: "FormatStyle"
+    regex: '\b(DateFormatter|NumberFormatter|MeasurementFormatter)\b'
+    message: "Use the FormatStyle API (e.g. .formatted()) instead of Formatter subclasses."
+    severity: warning
+  string_format:
+    name: "No C-style formatting"
+    regex: 'String\(format:'
+    message: "Use FormatStyle, e.g. Text(value, format: .number.precision(.fractionLength(2)))."
+    severity: warning
+  uiscreen_bounds:
+    name: "No UIScreen bounds"
+    regex: 'UIScreen\.main\.bounds'
+    message: "Don't read UIScreen.main.bounds; use layout (containerRelativeFrame, GeometryReader only if needed)."
+    severity: warning
+  shows_indicators:
+    name: "scrollIndicators"
+    regex: 'showsIndicators:\s*false'
+    message: "Use the .scrollIndicators(.hidden) modifier."
+    severity: warning
+  replacing_occurrences:
+    name: "replacing(_:with:)"
+    regex: '\.replacingOccurrences\(of:'
+    message: "Use replacing(_:with:) instead of replacingOccurrences(of:with:)."
+    severity: warning
+  documents_directory:
+    name: "URL.documentsDirectory"
+    regex: '\.urls\(for:\s*\.documentDirectory'
+    message: "Use URL.documentsDirectory."
+    severity: warning
+  font_weight_bold:
+    name: "bold()"
+    regex: '\.fontWeight\(\.bold\)'
+    message: "Use bold() instead of fontWeight(.bold)."
+    severity: warning
+  on_change_one_parameter:
+    name: "onChange two-parameter form"
+    regex: '\.onChange\(of:[^)\n]*\)\s*\{\s*\w+\s+in\b'
+    message: "Use the onChange variant with zero or two closure parameters."
+    severity: warning
+  scroll_view_reader:
+    name: "ScrollPosition"
+    regex: '\bScrollViewReader\b'
+    message: "Use ScrollPosition / defaultScrollAnchor instead of ScrollViewReader."
+    severity: warning
+  any_view:
+    name: "Avoid AnyView"
+    regex: '\bAnyView\b'
+    message: "Avoid AnyView unless it's truly required."
+    severity: warning
