@@ -70,7 +70,9 @@ line); adopt `MARKETING_VERSION = 1.0.0` and `SWIFT_VERSION = 6.0`.
   `DEVELOPMENT_TEAM`; moved `ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES` to
   `ZoneScope.xcconfig`. All `buildSettings` blocks empty; build-settings diff shows no change
   for any target/configuration. Tests pass; Production archive succeeds.
-- [ ] Layer 5: lint configuration and baseline
+- [x] Layer 5: lint configuration and baseline. SwiftLint 0.65.1. `.swiftlint.baseline` records
+  the 9 findings that predate adoption, so `swiftlint --baseline .swiftlint.baseline` reports
+  only new ones.
 
 ## Found along the way (not part of the adoption)
 

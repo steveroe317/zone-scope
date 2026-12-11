@@ -25,7 +25,8 @@ xcodebuild -scheme ZoneScope-Development -destination 'platform=iOS Simulator,na
 xcodebuild -scheme ZoneScope-Production -destination 'generic/platform=iOS' \
   -archivePath /tmp/ZoneScope.xcarchive CODE_SIGNING_ALLOWED=NO archive
 
-swiftlint
+# Lint; the baseline hides the findings that predate dev-standards
+swiftlint --baseline .swiftlint.baseline
 ```
 
 HealthKit has no workout or heart-rate data in the Simulator. Check anything that depends
