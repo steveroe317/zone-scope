@@ -99,5 +99,6 @@ line); adopt `MARKETING_VERSION = 1.0.0` and `SWIFT_VERSION = 6.0`.
 - `ZoneScope/AppIcon/` is a tracked, byte-identical copy of `ZoneScope/AppIcon.icon/`. Because
   `ZoneScope/` is a synchronized folder, it is probably copied into the app bundle as loose
   files. Confirmed: an unsigned archive contains `icon.json`, `bar chart.svg` and
-  `magnifying glass.svg` loose at the bundle root. Likely safe to delete; check in Xcode that
-  the icon still shows.
+  `magnifying glass.svg` loose at the bundle root.
+  **Resolved 2026-12-10** (`56e2bbe`): folder removed. The archive no longer contains the loose
+  files, the compiled app icon is still present, and tests pass.
