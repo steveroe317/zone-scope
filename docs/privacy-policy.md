@@ -4,7 +4,8 @@ _Last updated: 2026-12-10_
 
 > **Note for maintainers:** this is the source text for the privacy policy that must be
 > hosted at a public URL and entered in App Store Connect. The privacy policy is hosted
-> at https://www.roedesigns.com/zone-scope/privacy-policy
+> at https://www.roedesigns.com/zone-scope/privacy-policy. Keep this file and the hosted
+> page in sync.
 
 ## Summary
 

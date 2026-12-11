@@ -17,7 +17,8 @@ see "Exceptions to the standards" in `CLAUDE.md`).
   accessibility modifiers, fixed sizes, string catalogs and debug-only code, and read the
   empty-state, authorization and About views.
 - **Not checked:** anything in App Store Connect itself (listing, privacy label, age rating,
-  trader status), the hosted privacy-policy page, and behavior on a real device with Health data.
+  trader status), the hosted privacy-policy page (confirmed live by the owner on 2026-12-10,
+  not fetched for this assessment), and behavior on a real device with Health data.
   The Simulator has no HealthKit data.
 - **Store rules consulted on 2026-12-10:**
   - [Upcoming requirements](https://developer.apple.com/support/upcoming-requirements/) and
@@ -43,7 +44,7 @@ icon, privacy manifest, export compliance, platform scoping and the release arch
 What remains is the reviewer's experience and the App Store Connect work:
 - **Empty app for reviewers:** a reviewer who denies access or has no Health data sees an empty
   app with nowhere to go.
-- **App Store Connect:** screenshots, listing, privacy-policy URL, privacy label and age rating
+- **App Store Connect:** screenshots, listing, privacy label and age rating
   are not done, or not recorded as done.
 
 Estimate: about 1 week of code (mostly the empty and denied states) plus the store-assets work.
@@ -150,7 +151,7 @@ Things App Review could reasonably reject or question.
 |---|---|---|
 | Screenshots (each required size) | ❌ | 6.9" iPhone and 13" iPad, real devices with real data |
 | Description and keywords | ❌ | Not drafted in the repo. `README.md` "Features" and `CHANGELOG.md` are good starting points |
-| Privacy policy URL | ❓ | Source text ready; hosted URL not recorded (blocker above) |
+| Privacy policy URL | ✅ | https://www.roedesigns.com/zone-scope/privacy-policy, live and entered in App Store Connect (recorded 2026-12-10) |
 | Support URL | ❌ | Required; none recorded. Could be the same site as the privacy policy, with a contact address |
 | Age rating | ❌ | Likely 4+: no objectionable content, no user-generated content, no social or location features. Answer the full questionnaire, including the new descriptors (due 2027-01-12) |
 
@@ -194,9 +195,10 @@ Not rejection-causing on their own, but still open:
 
 ## Documentation gaps for release
 
-- `docs/privacy-policy.md`: remove the stale "replace the contact address" note, record the hosted
-  URL, and update "Last updated" if the text changes.
-- This document: record the privacy-policy and support URLs once they exist.
+- *(Done 2026-12-10.)* `docs/privacy-policy.md`: remove the stale "replace the contact address"
+  note and record the hosted URL. Update "Last updated" whenever the text changes.
+- This document: record the support URL once it exists. *(Privacy-policy URL recorded
+  2026-12-10.)*
 - `CHANGELOG.md`: at release, move `[Unreleased]` to a dated `## [1.0.0]` heading and tag
   `v1.0.0` (`/dev-standards:release`).
 - `docs/architecture.md` "Known gaps" still summarizes the April review. Refresh it after the next
@@ -210,8 +212,8 @@ Not rejection-causing on their own, but still open:
    and date of birth.
 3. Surface HealthKit errors instead of discarding them, and re-queue a refresh that arrives during
    a fetch.
-4. Confirm the privacy policy is hosted, record its URL, and fix the stale note in
-   `docs/privacy-policy.md`. Set up a support URL.
+4. *(Privacy policy done 2026-12-10: hosted, URL recorded, stale note fixed.)* Set up a support
+   URL.
 5. Capture screenshots on a real iPhone (6.9") and iPad (13") with Health data, and record a
    short demo video for the review notes.
 6. In App Store Connect:
