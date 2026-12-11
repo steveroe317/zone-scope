@@ -1,257 +1,221 @@
-# ZoneScope App Store Readiness
+# App Store Readiness — 2026-12-10
 
-Assessment date: 2026-08-15 · Assessed against commit `f5e1122`
+App version `1.0.0` (build `1`), commit `598d10f`. Platforms: iOS, iPadOS (iPhone and iPad only;
+see "Exceptions to the standards" in `CLAUDE.md`).
+
+## How this was checked
+
+- **Read:** `CLAUDE.md`, `STANDARDS.md`, `docs/architecture.md`, `CHANGELOG.md`,
+  `docs/privacy-policy.md`, and the previous assessment (2026-08-15, against `f5e1122`; it is in
+  git history).
+- **Built:** an unsigned archive of the `ZoneScope-Production` scheme
+  (`xcodebuild -scheme ZoneScope-Production -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO archive`)
+  with Xcode 27.2 and the iOS 27.2 SDK. The archive succeeds, including product validation. I then
+  inspected the built `Info.plist`, the bundle contents, `ZoneScope.entitlements` and
+  `PrivacyInfo.xcprivacy`. Unit tests pass (7/7, `ZoneScope-Development`).
+- **Code:** grepped the sources for required-reason APIs, HealthKit error handling, logging,
+  accessibility modifiers, fixed sizes, string catalogs and debug-only code, and read the
+  empty-state, authorization and About views.
+- **Not checked:** anything in App Store Connect itself (listing, privacy label, age rating,
+  trader status), the hosted privacy-policy page, and behavior on a real device with Health data.
+  The Simulator has no HealthKit data.
+- **Store rules consulted on 2026-12-10:**
+  - [Upcoming requirements](https://developer.apple.com/support/upcoming-requirements/) and
+    [SDK minimum requirements](https://developer.apple.com/news/upcoming-requirements/?id=04282026a):
+    uploads must be built with Xcode 26 or later and an iOS 26 SDK (since 2026-04-28).
+  - [Screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)
+    and the [App Store Connect release notes](https://developer.apple.com/help/app-store-connect/release-notes/):
+    one 6.9" (or 6.5") iPhone screenshot and one 13" iPad screenshot at minimum.
+  - [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/): 2.1 (App
+    Completeness), 2.5.1 (HealthKit for health and fitness), 5.1.1 (purpose strings, privacy
+    policy), 5.1.3 (health data: no iCloud storage, no third-party use).
+  - Age ratings: [updated age ratings](https://developer.apple.com/news/?id=ks775ehf) and
+    [new content descriptors](https://developer.apple.com/news/?id=yxkh08us). New "Shared Location"
+    and "Dating and Relationships" declarations are due by 2027-01-12 and with every submission.
+  - [EU Digital Services Act trader requirements](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/).
+  - [Age assurance Q&A](https://developer.apple.com/support/age-assurance/) and
+    [next steps for apps distributed in Texas](https://developer.apple.com/news/?id=2ezb6jhj).
 
 ## Verdict
 
-The code is in better shape than "experimental" suggests — clean architecture, modern
-Swift 6.3 concurrency, no third-party dependencies, a well-designed persistent cache.
-What's missing is almost entirely the **shipping envelope**: compliance artifacts,
-platform scoping, error and empty-state honesty, accessibility, and tests.
+**Not ready yet; ready after the blockers below.** The build side is in good shape: identity,
+icon, privacy manifest, export compliance, platform scoping and the release archive are all done.
+What remains is the reviewer's experience and the App Store Connect work:
+- **Empty app for reviewers:** a reviewer who denies access or has no Health data sees an empty
+  app with nowhere to go.
+- **App Store Connect:** screenshots, listing, privacy-policy URL, privacy label and age rating
+  are not done, or not recorded as done.
 
-Estimate: **3–5 focused weeks** to a credible 1.0.
+Estimate: about 1 week of code (mostly the empty and denied states) plus the store-assets work.
+Screenshots need a real device with Health data, so they are the longest lead-time item.
 
-The gating dependency is the store-assets track (Phase 4), not the code: the privacy
-policy needs somewhere to live, the icon is still in design, and screenshots can't be
-captured in the Simulator because HealthKit doesn't run there. Start that track early
-rather than last.
+## Blockers
 
----
+Must be fixed before submission.
 
-## Phase 1 — Compliance blockers
+- [ ] **Denied access and empty Health both end at "No Workout Data".** HealthKit hides
+      read-authorization denial on purpose, so `activate()` sets `accessPhase = .ready` either way
+      and every query returns nothing. The user then sees `NoWorkoutDataView`: "No workouts with
+      heart rate data found for this period." That screen has no explanation and no way forward.
+      Reviewers routinely deny permissions, and the review device almost certainly has no
+      heart-rate workouts. Together this is the most likely Guideline 2.1 rejection.
+      **Fix:** when there is no data at all, show a first-run state that explains both
+      possibilities and says how to fix each:
+      - grant access in the Health privacy settings (confirm the exact path on iOS 26 when
+        writing the copy);
+      - record a workout with an Apple Watch or another heart-rate source.
 
-Without these the app either cannot be submitted or will be rejected outright.
+      Keep the "Rest Day" and "Rest Week" states for empty *past* periods once data exists.
+- [ ] **Screenshots.** At least one 6.9" iPhone screenshot (1320 × 2868, 1290 × 2796 or
+      1260 × 2736) and one 13" iPad screenshot (2064 × 2752 or 2048 × 2732), with no alpha channel.
+      They must come from real devices with real Health data, because the Simulator has none.
+- [ ] **Privacy policy URL.** Guidelines 5.1.1 and 5.1.3 require a privacy policy, and every app
+      needs its URL in App Store Connect. The August assessment ticked "host the policy" but also
+      said it still needed a public URL. The URL isn't recorded anywhere in the repo, and
+      `docs/privacy-policy.md` still tells maintainers to "replace the contact address" (already
+      done: `privacy@roedesigns.com`). Confirm the page is live, record the URL in this document,
+      and remove the stale note.
+- [ ] **App Store Connect metadata.** These are required to submit and none are recorded as done:
+      - description, keywords and support URL;
+      - category (Health & Fitness);
+      - the age-rating questionnaire, including the new content descriptors;
+      - the App Privacy label;
+      - EU trader status, if the app will be distributed in the EU.
 
-**Decisions taken 2026-08-15:** bundle ID `com.roedesigns.zonescope` · team `D566793B9V` ·
-iPhone **and** iPad · minimum iOS **26.0**.
+      See the checklist below.
+- [ ] **Version in App Store Connect.** The build now says `1.0.0` (it was `1.0` until the
+      2026-12-10 standards adoption). If the App Store Connect version was created as `1.0`, rename
+      it to `1.0.0` so the build attaches to it.
 
-- [x] **Add `PrivacyInfo.xcprivacy`.** Declares no tracking, no collected data types
-      (nothing leaves the device), and the `UserDefaults` required-reason API
-      (`NSPrivacyAccessedAPICategoryUserDefaults`, `CA92.1`) used by `@AppStorage` in
-      `ContentView.swift:14-15`. The target uses a file-system-synchronized group, so
-      placing the file in `ZoneScope/` is sufficient; verified present at the bundle root
-      in a built `.app`.
+## Review survivability risks
 
-- [x] **Draft the privacy policy.** Source text is in
-      [`privacy-policy.md`](privacy-policy.md).
-- [x] **Host the privacy policy and record its URL in App Store Connect.** Mandatory for
-      every app, and Guideline 5.1.3 applies it specifically to HealthKit apps. Still needs
-      a public URL and a contact address filled into the draft. This is the one item with a
-      real-world hosting dependency — start it early.
+Things App Review could reasonably reject or question.
 
-- [x] **Replace the bundle identifier.** Now `com.roedesigns.zonescope` in both
-      configurations. It also appears as the `OSLog` subsystem in `Signposts.swift:15,28`,
-      which was updated to match.
-- [x] **Register the App ID** for `com.roedesigns.zonescope` in the developer portal with
-      the HealthKit capability enabled.
+- [ ] **Review notes and a demo video.** Even with a better empty state, the reviewer can't see
+      the app's real content. In the review notes, explain:
+      - that the app needs Health workouts with heart-rate samples (an Apple Watch);
+      - that the Simulator and a fresh device show only the empty state;
+      - that access is read-only.
 
-- [x] **Reconcile the development team.** All four `DEVELOPMENT_TEAM` entries (project and
-      target, Debug and Release) are now `D566793B9V`.
-
-- [x] **Scope the supported platforms.** `TARGETED_DEVICE_FAMILY = "1,2"` and
-      `SUPPORTED_PLATFORMS = "iphoneos iphonesimulator"`; `SDKROOT` moved from `auto` to
-      `iphoneos`, and the now-dead `MACOSX_DEPLOYMENT_TARGET`, `XROS_DEPLOYMENT_TARGET`,
-      and macOS runpath settings were removed. This retires the Guideline 2.1 risk of a
-      reviewer landing on the `"HealthKit Unavailable"` dead end
-      (`ContentView.swift:74-78`) on a platform where HealthKit isn't available.
-      **Consequence:** iPad is now a committed surface — see Phase 3 and Phase 4.
-
-- [x] **Lower the deployment target to iOS 26.0**, recovering users on 26.0 and 26.1.
-      Verified with a clean build: nothing in the codebase required 26.2.
-
-- [x] **Remove the "not for distribution" copy** from the About sheet, the README banner,
-      and the architecture doc. Done in `eb4a816`: the About sheet note was replaced by the
-      health disclaimer below, the README banner is now a pre-release status line, and the
-      architecture doc describes the disclaimer. A grep on 2026-11-20 found no remaining
-      "not for distribution" or experimental copy.
-
-- [x] **Set export compliance.** `INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO` in both
-      configurations; verified as `ITSAppUsesNonExemptEncryption = false` in the built
-      `Info.plist`.
-
-- [x] **Add a health disclaimer.** The About sheet carries an "Important" section
-      stating that ZoneScope is not a medical device, that zone boundaries are estimates
-      (max HR is `220 − age` at `HealthKitManager.swift:167-177`, not measured), and that
-      wearable heart-rate readings can be inaccurate. On 2026-11-20 it was reworded to also
-      state the fallbacks: 190 bpm max HR when Health has no birth date, and 60 bpm resting
-      HR when Health has no resting-HR sample. "How zones are calculated" and the README
+      Link a short screen recording of the app on a device with real data.
+- [ ] **Usage description doesn't cover everything requested.** `NSHealthShareUsageDescription`
+      says "heart rate and workout data", but the app also reads resting heart rate and date of
+      birth (`HealthKitManager.swift:91-94`). Guideline 5.1.1 expects the purpose string to explain
+      what is requested and why, and an unexplained date-of-birth request is the kind of thing
+      review asks about. Suggested wording: "ZoneScope reads your workouts, heart rate, resting
+      heart rate and date of birth to calculate the time you spend in each heart-rate zone. Your
+      age is used only to estimate your maximum heart rate." Update `AuthPromptView`'s text to
       match.
+- [ ] **iPad is reviewed separately and hasn't been exercised.** The Day and Week cards show one
+      full-width card per page, which may look sparse on a 13" iPad. All four iPad orientations
+      are enabled, and `UIApplicationSupportsMultipleScenes` is on, so Split View, Slide Over and
+      Stage Manager resizing apply. An iPad reviewer is also the least likely to have Health data:
+      an Apple Watch can't pair with an iPad, so its heart-rate workouts only arrive by iCloud
+      sync from an iPhone. Check the empty state and the layout on a
+      real iPad before submitting.
+- [ ] **HealthKit errors are discarded.** The completion handlers at `HealthKitManager.swift:193`,
+      `:347` and `:466` ignore their error (`{ _, samples, _ in }`). A failed read looks exactly
+      like "no exercise", which makes the empty-state problem above worse.
+- [ ] **Refreshes can be dropped.** `fetchAllZoneData` returns early while `isLoading`
+      (`HealthKitManager.swift:223`). A workout saved during a fetch isn't shown until the next
+      trigger, which a reviewer recording a workout to test the app could hit.
+- [ ] **Age assurance (low risk; confirm).** The Texas, Utah and Louisiana laws are now in effect
+      for new Apple Accounts. ZoneScope is free, with no in-app purchases, accounts or age-gated
+      content. It therefore probably needs no Declared Age Range integration, but read the
+      [age assurance Q&A](https://developer.apple.com/support/age-assurance/) and confirm before
+      submitting.
 
-- [ ] **Complete the app icon.** `AppIcon.appiconset` contains one 1024×1024 PNG and the
-      dark and tinted appearance slots are declared but empty. iOS 26 expects an Icon
-      Composer `.icon` with light/dark/tinted/clear variants. Icon design is still in
-      exploration — this is on the critical path. *(The thirteen empty `mac` slots are now
-      moot and can be deleted from `Contents.json`.)*
+## Build and configuration
 
----
-
-## Phase 2 — Review survivability
-
-The two failure modes most likely to produce a Guideline 2.1 rejection, plus the product
-surface the app is missing.
-
-- [ ] **Fix the denied-permission dead end.** *(Largest practical rejection risk.)* Apple
-      deliberately hides read-authorization denial, so `requestAuthorization` succeeds even
-      when the user denies, `activate()` sets `accessPhase = .ready`
-      (`HealthKitManager.swift:139-165`), every query returns `[]`, and the user sees
-      *"No Workout Data."* Denied access and genuinely-empty Health are indistinguishable.
-      Reviewers routinely deny permissions to test the path. Needs an empty state that
-      explains both possibilities and offers a route into the Health app / Settings.
-
-- [ ] **Make the empty state informative for a reviewer with no data.** Even with access
-      granted, a review device probably has zero heart-rate workouts, and HealthKit does
-      not run in the Simulator — so the entire app renders empty. Pair a genuinely
-      explanatory first-run state with explicit App Review notes.
-
-- [ ] **Surface errors.** Every HealthKit callback discards its error:
-      `{ _, samples, _ in }` at `HealthKitManager.swift:193`, `:347`, and `:466`. There is
-      no error state, no retry, and no surfacing. A transient failure is presented
-      identically to "you did no exercise."
-
-- [ ] **Stop dropping refreshes.** `fetchAllZoneData` returns early when `isLoading`
-      (`HealthKitManager.swift:223`). If the observer query fires mid-fetch that update is
-      discarded and never re-queued.
-
-- [ ] **Add a settings screen for the numbers that drive everything.** No max-HR override,
-      no zone-model choice (Karvonen vs. %max — many athletes expect the latter), no way
-      to correct a bad resting HR. For a training app this is the core product surface and
-      it currently doesn't exist.
-
----
-
-## Phase 3 — Quality
-
-Not individually rejection-causing, but collectively the difference between "personal
-project" and "shipped app."
-
-### Accessibility — currently zero
-
-There is not one `accessibility*` modifier anywhere in the codebase.
-
-- [ ] **Dynamic Type clipping.** `ZoneRowView.swift:27,52` — fixed `width: 80` and
-      `width: 75` frames clip badly at large text sizes. *(Flagged in the 2026-04-09
-      review; still unfixed.)*
-- [ ] **Hardcoded font size.** `AuthPromptView.swift:16` — `.font(.system(size: 60))` does
-      not scale. *(Also flagged in April.)*
-- [ ] **Charts are invisible to VoiceOver.** `ZoneBarChart` and `ZoneHistoryChart` need
-      `accessibilityChartDescriptor` or per-mark labels; the app's primary content is
-      currently unreadable to VoiceOver users.
-- [ ] **Color-only zone encoding.** Zone 3 green / Zone 4 orange / Zone 5 red
-      (`Zone.swift:18-24`) are hard to separate for colorblind users in a stacked bar.
-
-### Privacy hygiene
-
-- [ ] **Health metadata in the system log.** `Signposts.logger.notice` writes workout
-      counts and heart-rate sample counts with `privacy: .public`
-      (`HealthKitManager.swift:302-310`, `WorkoutCacheStore.swift:56-60, 88-91`) — health-
-      adjacent metadata persisted to the unified log at notice level. Gate to `.debug`, or
-      make the values private in release builds.
-
-### Testing
-
-- [ ] **Test coverage is minimal.** The `ZoneScopeTests` target (Swift Testing, run by the
-      `ZoneScope-Development` scheme through `ZoneScope.xctestplan`) was added 2026-11-20, but
-      so far it only covers `ZoneVisibility`'s never-empty invariant and its bitmask round-trip.
-      Also flagged in April.
-      The complication: most testable logic (`buildHistogram`, `recomputeWeeklyHistory`,
-      `recomputeDailyHistory`, `recomputeAverages`) is `private` inside a `@MainActor`
-      class, so it needs extraction into pure `nonisolated` functions first.
-
-      Highest-value targets:
-      - `buildHistogram` bucketing, including the 5-minute sample clamp
-        (`HealthKitManager.swift:489-507`)
-      - Week and day bucketing (`:356-415`)
-      - The averaging window's exclusion of the current partial week (`:421-444`)
-      - ~~`ZoneVisibility`'s never-empty invariant~~ (done)
-      - `ZoneChartScale`
-      - `formatTime`
-
-### iPad
-
-Now a committed surface following the Phase 1 platform decision, and reviewed separately
-from iPhone.
-
-- [ ] **Give the carousel cards a real iPad layout.** `AdaptiveSplitView` switches on
-      measured aspect ratio and `ZonePeriodCard`'s doc comment anticipates iPad reuse, but
-      neither has been exercised on a 13" canvas. A single full-width card per page will
-      read as very sparse there.
-- [ ] **Check both orientations on iPad.** All four are enabled via
-      `INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad`, including upside-down.
-- [ ] **Verify multitasking**: Split View, Slide Over, and Stage Manager resizing all
-      change the container size the charts and `AdaptiveSplitView` measure.
-
-### Correctness and consistency
-
-- [ ] **Four force unwraps** at `HealthKitManager.swift:91`, `:92`, `:94`, `:462`, contrary
-      to `AGENTS.md`. *(Flagged in April; still open.)*
-- [ ] **Calendar inconsistency.** `dailyHistoryStartDate` (`:81`) and
-      `recomputeDailyHistory` (`:389`) use `Calendar.current`, while the weekly paths use
-      `Calendar.zoneScope`. Benign today since `firstWeekday` doesn't affect day bucketing,
-      but it's a latent trap.
-- [ ] **Midnight rollover.** `historyStartDate` and `dailyHistoryStartDate` are computed
-      from `Date()` at call time; an app left open across midnight shows stale windows
-      until the next refresh trigger.
-
-### Localization and formatting
-
-- [ ] **No string catalog.** No `Localizable.xcstrings`; every user-facing string is an
-      inline literal. `AGENTS.md` mandates a catalog with manual symbol keys.
-- [ ] **Raw interpolated numbers.** `ZoneChartView.swift:801-808` builds `"<\(b[0])BPM"` —
-      unlocalized, unformatted integers, no space before the unit, contrary to the
-      project's own formatting rules.
-
-### Tooling
-
-- [ ] **SwiftLint** is not installed and there is no `.swiftlint.yml`, despite `AGENTS.md`
-      requiring a clean run before committing.
-- [ ] **No CI** — no `.github/` directory or any other automation.
-
----
-
-## Phase 4 — Store assets and App Store Connect
-
-Run this track in parallel with Phases 1–3; it has the longest lead time.
-
-- [x] Apple Developer Program membership active on team `D566793B9V`
-- [x] App ID `com.roedesigns.zonescope` registered with the HealthKit capability
-- [x] App record created; the name "ZoneScope" confirmed available
-- [ ] App icon delivered (see Phase 1)
-- [ ] **Screenshots captured on real devices with real Health data** — 6.9" iPhone **and**
-      13" iPad, both now required. HealthKit does not run in the Simulator, so there is no
-      shortcut here.
-- [ ] Description, subtitle, keywords, promotional text
-- [ ] Category: Health & Fitness · age rating questionnaire completed
-- [ ] Support URL (and marketing URL if desired)
-- [ ] Privacy policy URL entered (see Phase 1)
-- [ ] App Privacy nutrition label — "Data Not Collected" is what applies, since nothing
-      leaves the device
-- [ ] **App Review notes** explaining that the app requires a device with Health workout
-      and heart-rate data, and that it cannot be evaluated in the Simulator
-- [ ] TestFlight round before submission
-
----
-
-## Schedule
-
-| Phase | Focus | Rough effort |
+| Item | Status | Note |
 |---|---|---|
-| 1 | Compliance blockers | ~3 days |
-| 2 | Review survivability | ~1 week |
-| 3 | Quality: accessibility, tests, tooling | ~1.5 weeks |
-| 4 | Store assets and App Store Connect | ~1 week, in parallel |
+| Bundle ID / application ID | ✅ | `com.roedesigns.zonescope`; App ID registered with HealthKit (2026-11-20) |
+| Version / build number | ✅ | `1.0.0` (1); set once in `Config/Project-App.xcconfig`. Check App Store Connect matches (blocker above) |
+| App icon (all platforms) | ✅ | Icon Composer `AppIcon.icon` with a dark variant; compiled into `Assets.car`. The stray copy that put loose icon files in the bundle was removed 2026-12-10 |
+| Usage-description strings | ⚠️ | `NSHealthShareUsageDescription` present; should mention resting heart rate and date of birth (risk above). No other permission-protected APIs are used |
+| Privacy manifest | ✅ | No tracking, no collected data, `UserDefaults` reason `CA92.1` for `@AppStorage`. No other required-reason APIs found (no file timestamps, system boot time, disk space or keyboard APIs) |
+| Export compliance key | ✅ | `ITSAppUsesNonExemptEncryption = false` in the built `Info.plist` |
+| Entitlements | ✅ | `com.apple.developer.healthkit` only; read-only (`toShare: []`), used by the app |
+| Platform coverage | ✅ | `UIDeviceFamily` 1, 2; `CFBundleSupportedPlatforms` iPhoneOS only, so no Mac, Vision or TV build exists. Minimum iOS 26.0 |
+| Health data storage | ✅ | Workout cache uses complete file protection and is excluded from backup (5.1.3(ii)); nothing is sent off the device |
+| Release build / production config | ✅ | Production archive succeeds with `VALIDATE_PRODUCT = YES`; no `#if DEBUG` code, `print` calls or test endpoints. Built with Xcode 27.2, above the Xcode 26 minimum |
+| Logging | ⚠️ | Workout and sample counts are logged at `.notice` with `privacy: .public` (`HealthKitManager.swift:302-310`, `WorkoutCacheStore.swift:46-61, 91`). These are counts, not health values, but they persist in the system log; lower them to `.debug` or mark them private |
 
-## What's already in good shape
+## Store assets
 
-Worth stating, since the list above is all deficits:
+| Item | Status | Note |
+|---|---|---|
+| Screenshots (each required size) | ❌ | 6.9" iPhone and 13" iPad, real devices with real data |
+| Description and keywords | ❌ | Not drafted in the repo. `README.md` "Features" and `CHANGELOG.md` are good starting points |
+| Privacy policy URL | ❓ | Source text ready; hosted URL not recorded (blocker above) |
+| Support URL | ❌ | Required; none recorded. Could be the same site as the privacy policy, with a contact address |
+| Age rating | ❌ | Likely 4+: no objectionable content, no user-generated content, no social or location features. Answer the full questionnaire, including the new descriptors (due 2027-01-12) |
 
-- Clean feature-oriented file layout, one type per file
-- Modern Swift 6.3 concurrency throughout; `@Observable` + `@State`, no `ObservableObject`
-- No third-party dependencies; first-party Swift Charts only
-- Genuinely good cache design — parameter-independent histograms mean a max/resting HR
-  change costs a re-bucket, not a re-read (`CachedWorkout.swift`, `HealthKitManager.swift:313-333`)
-- `WorkoutCacheStore` already handles the health-data storage rules correctly: complete
-  file protection, excluded from iCloud backup, schema-versioned, best-effort throughout
-- `NSHealthShareUsageDescription` is present and well-written; read-only access with
-  `toShare: []` is the right posture
-- Correct use of `FormatStyle` over legacy `Formatter` subclasses
-- Thorough documentation comments and an existing architecture doc
+## App Store Connect checklist
+
+- [x] Developer Program membership on team `D566793B9V`, App ID registered, app record created
+      (recorded 2026-11-20)
+- [ ] App version is `1.0.0`
+- [ ] App Privacy label completed: **Data Not Collected** (nothing leaves the device; the privacy
+      manifest agrees)
+- [ ] Age-rating questionnaire, including "Shared Location" and "Dating and Relationships" (both No)
+- [ ] Category: Health & Fitness
+- [ ] EU Digital Services Act trader status declared (trader or non-trader), if distributing in
+      the EU
+- [ ] Review notes: Health data is required (Apple Watch heart-rate workouts), the Simulator shows
+      nothing, access is read-only, and a link to a demo video
+- [ ] What's New text: not needed for 1.0; later versions take it from `CHANGELOG.md`
+- [ ] TestFlight round on iPhone and iPad before submitting
+
+## Carried over from the 2026-08-15 assessment
+
+Not rejection-causing on their own, but still open:
+
+- **Accessibility:** there are no `accessibility*` modifiers anywhere. The charts (`ZoneBarChart`,
+  `ZoneHistoryChart`) need an `accessibilityChartDescriptor` or per-mark labels. Zones 3–5 are told
+  apart by color alone.
+- **Dynamic Type:** fixed widths at `ZoneRowView.swift:27` (80 pt) and `:52` (75 pt); fixed size
+  `.font(.system(size: 60))` at `AuthPromptView.swift:16`.
+- **No settings screen:** max heart rate can't be overridden, there is no %max zone model, and a
+  bad resting heart rate can't be corrected.
+- **Localization:** there is no `Localizable.xcstrings`; the BPM labels are built by interpolation
+  (`ZoneChartView.swift:32-33`, `"<\(b[0])BPM"`).
+- **Correctness:**
+  - Four force unwraps at `HealthKitManager.swift:91, 92, 94, 462`; now also in the SwiftLint
+    baseline.
+  - Mixed `Calendar.current` and `Calendar.zoneScope` use.
+  - The history windows go stale if the app is left open past midnight.
+- **Tests:** only `ZoneVisibility` is covered. The bucketing and zone math are the next targets.
+- Resolved since August: the app icon, the SwiftLint configuration (now with a baseline), and the
+  platform scoping.
+
+## Documentation gaps for release
+
+- `docs/privacy-policy.md`: remove the stale "replace the contact address" note, record the hosted
+  URL, and update "Last updated" if the text changes.
+- This document: record the privacy-policy and support URLs once they exist.
+- `CHANGELOG.md`: at release, move `[Unreleased]` to a dated `## [1.0.0]` heading and tag
+  `v1.0.0` (`/dev-standards:release`).
+- `docs/architecture.md` "Known gaps" still summarizes the April review. Refresh it after the next
+  code review.
+
+## Prioritized actions
+
+1. Build a real first-run / no-data state that covers denied access and empty Health, with
+   instructions for each. Check it on iPhone and iPad with access denied.
+2. Reword `NSHealthShareUsageDescription` and the `AuthPromptView` text to name resting heart rate
+   and date of birth.
+3. Surface HealthKit errors instead of discarding them, and re-queue a refresh that arrives during
+   a fetch.
+4. Confirm the privacy policy is hosted, record its URL, and fix the stale note in
+   `docs/privacy-policy.md`. Set up a support URL.
+5. Capture screenshots on a real iPhone (6.9") and iPad (13") with Health data, and record a
+   short demo video for the review notes.
+6. In App Store Connect:
+   - set the version to `1.0.0`;
+   - fill in the description, keywords, support URL, category, privacy label ("Data Not
+     Collected"), age rating and EU trader status;
+   - write the review notes.
+7. TestFlight on iPhone and iPad, then submit.
+8. After 1.0: accessibility, Dynamic Type, a settings screen, a string catalog and tests (see
+   "Carried over").
