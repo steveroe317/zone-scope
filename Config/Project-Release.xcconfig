@@ -1,9 +1,6 @@
-//
-//  Project-Release.xcconfig
-//  ZoneScope
-//
-//  Project-level settings for the Release configuration (Profile, Archive).
-//
+// Project-Release.xcconfig
+// Managed by dev-standards. `copier update` replaces this file, so don't edit it here.
+// Set as the project-level base configuration for Release.
 
 #include "Project-Shared.xcconfig"
 
@@ -11,3 +8,4 @@ DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
 ENABLE_NS_ASSERTIONS = NO
 MTL_ENABLE_DEBUG_INFO = NO
 SWIFT_COMPILATION_MODE = wholemodule
+VALIDATE_PRODUCT = YES

@@ -1,45 +1,32 @@
-//
-//  Project-Shared.xcconfig
-//  ZoneScope
-//
-//  Project-level settings shared by every configuration and every target.
-//  Included by Project-Debug.xcconfig and Project-Release.xcconfig; not
-//  referenced directly by any build configuration.
-//
+// Project-Shared.xcconfig
+// Managed by dev-standards. `copier update` replaces this file, so don't edit it here.
+// App-specific project settings (platforms, deployment targets, version numbers)
+// go in Project-App.xcconfig, which is included at the end and wins on conflicts.
+// Target-specific settings go in each target's own .xcconfig.
 
-// MARK: Platform
-
-SDKROOT = iphoneos
-// iPhone and iPad only — see "ZoneScope notes" in SCHEMES.md for why this
-// target is not set to Any Platform.
-SUPPORTED_PLATFORMS = iphoneos iphonesimulator
-TARGETED_DEVICE_FAMILY = 1,2
-IPHONEOS_DEPLOYMENT_TARGET = 26.0
-
-// MARK: Signing
-
+// Signing
 DEVELOPMENT_TEAM = D566793B9V
 CODE_SIGN_STYLE = Automatic
 
-// MARK: Swift
-
-SWIFT_VERSION = 6.3
+// Swift
+// SWIFT_VERSION is the language mode, not the compiler version.
+SWIFT_VERSION = 6.0
 SWIFT_APPROACHABLE_CONCURRENCY = YES
-SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
 SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES
 
-// MARK: Build options
-
-ALWAYS_SEARCH_USER_PATHS = NO
+// Assets and localization
 ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES
+LOCALIZATION_PREFERS_STRING_CATALOGS = YES
+
+// Build behavior
+ALWAYS_SEARCH_USER_PATHS = NO
 COPY_PHASE_STRIP = NO
+DEAD_CODE_STRIPPING = YES
 ENABLE_STRICT_OBJC_MSGSEND = YES
 ENABLE_USER_SCRIPT_SANDBOXING = YES
-LOCALIZATION_PREFERS_STRING_CATALOGS = YES
 MTL_FAST_MATH = YES
 
-// MARK: Clang
-
+// Clang language and analyzer
 CLANG_ANALYZER_NONNULL = YES
 CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE
 CLANG_CXX_LANGUAGE_STANDARD = gnu++20
@@ -49,8 +36,7 @@ CLANG_ENABLE_OBJC_WEAK = YES
 GCC_C_LANGUAGE_STANDARD = gnu17
 GCC_NO_COMMON_BLOCKS = YES
 
-// MARK: Warnings
-
+// Warnings
 CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES
 CLANG_WARN_BOOL_CONVERSION = YES
 CLANG_WARN_COMMA = YES
@@ -79,3 +65,6 @@ GCC_WARN_UNDECLARED_SELECTOR = YES
 GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE
 GCC_WARN_UNUSED_FUNCTION = YES
 GCC_WARN_UNUSED_VARIABLE = YES
+
+// App-owned overrides. Must stay last.
+#include "Project-App.xcconfig"

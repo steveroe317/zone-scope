@@ -1,0 +1,22 @@
+// Project-App.xcconfig
+// Owned by this app. dev-standards creates it once and never overwrites it.
+// Included at the end of Project-Shared.xcconfig, so settings here override the shared ones.
+
+// Platforms. The standard is one multiplatform app target (see SCHEMES.md).
+// List only the platforms this app ships: iOS, iPadOS.
+// iPhone and iPad only, so App Review never lands on a platform without HealthKit
+// data. See "Exceptions to the standards" in CLAUDE.md.
+SDKROOT = iphoneos
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator
+TARGETED_DEVICE_FAMILY = 1,2
+IPHONEOS_DEPLOYMENT_TARGET = 26.0
+
+// Swift concurrency. Exception to the standard (which sets this on the app target only):
+// project-wide, because the tests call implicitly main-actor app types without @MainActor.
+SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
+
+// Version numbers, set once here for every target (app, extensions, watch app, tests).
+// The release playbook bumps these. MARKETING_VERSION follows semantic versioning and
+// matches the git tag (v1.2.0). CURRENT_PROJECT_VERSION increases with every upload.
+MARKETING_VERSION = 1.0.0
+CURRENT_PROJECT_VERSION = 1
