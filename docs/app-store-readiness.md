@@ -53,7 +53,10 @@ Screenshots need a real device with Health data, so they are the longest lead-ti
 
 Must be fixed before submission.
 
-- [ ] **Denied access and empty Health both end at "No Workout Data".** HealthKit hides
+- [x] **Denied access and empty Health both end at "No Workout Data".** *Fixed 2026-12-10:
+      `NoHealthDataView` replaces every mode when there is no heart-rate data at all, and
+      returning to the foreground refetches while there is none. Still to do: check it on a real
+      iPhone and iPad with access denied, and confirm the Settings path on iOS 26.* HealthKit hides
       read-authorization denial on purpose, so `activate()` sets `accessPhase = .ready` either way
       and every query returns nothing. The user then sees `NoWorkoutDataView`: "No workouts with
       heart rate data found for this period." That screen has no explanation and no way forward.
@@ -98,7 +101,8 @@ Things App Review could reasonably reject or question.
       - that access is read-only.
 
       Link a short screen recording of the app on a device with real data.
-- [ ] **Usage description doesn't cover everything requested.** `NSHealthShareUsageDescription`
+- [x] **Usage description doesn't cover everything requested.** *Fixed 2026-12-10 with the
+      wording below, in `Config/ZoneScope.xcconfig` and `AuthPromptView`.* `NSHealthShareUsageDescription`
       says "heart rate and workout data", but the app also reads resting heart rate and date of
       birth (`HealthKitManager.swift:91-94`). Guideline 5.1.1 expects the purpose string to explain
       what is requested and why, and an unexplained date-of-birth request is the kind of thing
@@ -132,7 +136,7 @@ Things App Review could reasonably reject or question.
 | Bundle ID / application ID | ✅ | `com.roedesigns.zonescope`; App ID registered with HealthKit (2026-11-20) |
 | Version / build number | ✅ | `1.0.0` (1); set once in `Config/Project-App.xcconfig`. Check App Store Connect matches (blocker above) |
 | App icon (all platforms) | ✅ | Icon Composer `AppIcon.icon` with a dark variant; compiled into `Assets.car`. The stray copy that put loose icon files in the bundle was removed 2026-12-10 |
-| Usage-description strings | ⚠️ | `NSHealthShareUsageDescription` present; should mention resting heart rate and date of birth (risk above). No other permission-protected APIs are used |
+| Usage-description strings | ✅ | `NSHealthShareUsageDescription` names workouts, heart rate, resting heart rate and date of birth, and why (updated 2026-12-10). No other permission-protected APIs are used |
 | Privacy manifest | ✅ | No tracking, no collected data, `UserDefaults` reason `CA92.1` for `@AppStorage`. No other required-reason APIs found (no file timestamps, system boot time, disk space or keyboard APIs) |
 | Export compliance key | ✅ | `ITSAppUsesNonExemptEncryption = false` in the built `Info.plist` |
 | Entitlements | ✅ | `com.apple.developer.healthkit` only; read-only (`toShare: []`), used by the app |
@@ -201,9 +205,9 @@ Not rejection-causing on their own, but still open:
 
 ## Prioritized actions
 
-1. Build a real first-run / no-data state that covers denied access and empty Health, with
+1. *(Done 2026-12-10; still to check on devices.)* Build a real first-run / no-data state that covers denied access and empty Health, with
    instructions for each. Check it on iPhone and iPad with access denied.
-2. Reword `NSHealthShareUsageDescription` and the `AuthPromptView` text to name resting heart rate
+2. *(Done 2026-12-10.)* Reword `NSHealthShareUsageDescription` and the `AuthPromptView` text to name resting heart rate
    and date of birth.
 3. Surface HealthKit errors instead of discarding them, and re-queue a refresh that arrives during
    a fetch.

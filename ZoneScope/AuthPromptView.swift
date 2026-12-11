@@ -17,7 +17,11 @@ struct AuthPromptView: View {
                 .foregroundStyle(.red)
             Text("Heart Rate Access Required")
                 .font(.title2.bold())
-            Text("ZoneScope needs access to your workout and heart rate data to show your training zones.")
+            Text("""
+                ZoneScope reads your workouts, heart rate, resting heart rate and date of birth \
+                to show the time you spend in each training zone. Your age is used only to \
+                estimate your maximum heart rate. Nothing leaves your device.
+                """)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal)

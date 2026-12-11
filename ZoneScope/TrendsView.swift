@@ -19,13 +19,13 @@ struct TrendsView: View {
     var body: some View {
         switch granularity {
         case .daily:
-            if dailyHistory.contains(where: { $0.zoneMinutes.total > 0 }) {
+            if dailyHistory.containsWorkoutData {
                 ZoneHistoryChart(points: dailyHistory, component: .day, visibleZones: visibleZones)
             } else {
                 NoWorkoutDataView()
             }
         case .weekly:
-            if weeklyHistory.contains(where: { $0.zoneMinutes.total > 0 }) {
+            if weeklyHistory.containsWorkoutData {
                 ZoneHistoryChart(points: weeklyHistory, component: .weekOfYear, visibleZones: visibleZones)
             } else {
                 NoWorkoutDataView()

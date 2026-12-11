@@ -49,6 +49,7 @@ struct ContentView: View {
     /// granularity control so it appears only alongside them.
     private var isShowingTrends: Bool {
         selectedMode == .history && healthKit.accessPhase == .ready && isDataReady
+            && healthKit.hasWorkoutData
     }
 
     private func visibilityBinding(for number: Int) -> Binding<Bool> {
@@ -87,6 +88,10 @@ struct ContentView: View {
                         case .ready:
                             if !isDataReady {
                                 ProgressView("Loading zone data…")
+                            } else if !healthKit.hasWorkoutData {
+                                NoHealthDataView(isRefreshing: healthKit.isLoading) {
+                                    Task { await healthKit.fetchAllZoneData() }
+                                }
                             } else {
                                 switch selectedMode {
                                 case .history:
@@ -183,8 +188,11 @@ struct ContentView: View {
             }
             .onChange(of: scenePhase) { _, newPhase in
                 guard newPhase == .active, healthKit.accessPhase == .ready else { return }
-                if let last = healthKit.lastFetchDate,
-                   Date().timeIntervalSince(last) > 15 * 60 {
+                if HealthKitManager.shouldRefreshOnForeground(
+                    lastFetchDate: healthKit.lastFetchDate,
+                    hasWorkoutData: healthKit.hasWorkoutData,
+                    now: .now
+                ) {
                     Task { await healthKit.fetchAllZoneData() }
                 }
             }

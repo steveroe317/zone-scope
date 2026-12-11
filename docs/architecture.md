@@ -46,7 +46,10 @@ ZoneScope/
 │   ├── ZoneHistoryChart.swift     # Shared Trends chart: stacked bar per day or week
 │   ├── ZoneHistoryPoint.swift     # Protocol the period series conform to
 │   ├── NoWorkoutDataView.swift    # Shared "No Workout Data" empty state
+│   ├── NoHealthDataView.swift     # First-run state: no heart-rate workouts at all
 │   ├── HealthKitManager.swift     # Observable model: HealthKit access + zone math
+│   ├── HealthKitManager+NoData.swift # hasWorkoutData + foreground-refresh rule
+│   ├── Sequence+ZoneHistoryPoint.swift # containsWorkoutData for any series
 │   ├── DisplayMode.swift          # Picker selection: day / week / trends
 │   ├── TrendGranularity.swift     # Trends granularity: daily / weekly
 │   ├── ZoneMinutes.swift          # Per-zone minutes value type (+ summation)
@@ -276,8 +279,13 @@ project's style guidelines):
   of each *label period*: weekly uses the calendar month, while daily subdivides
   the month at the 1st/11th/21st so a month label always stays on screen within the
   12-day window (shifting to the next labeled day if thinning skips an anchor).
-- **`NoWorkoutDataView`** — shared empty state used by both modes when no
-  heart-rate workout data is available.
+- **`NoWorkoutDataView`** — shared empty state for an empty *current* period, or a
+  Trends granularity with no data, once some workout data exists.
+- **`NoHealthDataView`** — the first-run state, shown instead of every mode when the
+  whole history window has no heart-rate data (`hasWorkoutData == false`). Because
+  HealthKit hides read denial, it explains both causes — access not allowed (with the
+  Settings path) and no heart-rate workouts recorded — and offers **Check Again**,
+  which runs `fetchAllZoneData()` (a `ProgressView` replaces it while loading).
 
 The views are strictly driven by data passed in; none of them touch HealthKit
 directly. `HealthKitManager` is injected only into `ContentView`; the chart views
@@ -295,7 +303,9 @@ HealthKit is unavailable; otherwise it renders on `HealthKitManager.accessPhase`
 2. **`.needsAuthorization`** → `AuthPromptView` (tapping triggers
    `requestAuthorization()`).
 3. **`.ready`** → `ProgressView` while the first fetch is pending
-   (`isLoading || lastFetchDate == nil`), then `switch selectedMode`:
+   (`isLoading || lastFetchDate == nil`); then `NoHealthDataView` if the history
+   has no heart-rate data at all (`hasWorkoutData`, which checks `weeklyHistory` with
+   `containsWorkoutData`); otherwise `switch selectedMode`:
    - **`.day` / `.week`** → `ZonePeriodCarousel` over `dailyHistory` /
      `weeklyHistory`; each card owns its own empty state (rest vs. no-data).
    - **`.history`** → `TrendsView` renders a `ZoneHistoryChart` for the selected
@@ -339,8 +349,8 @@ The app stores **no** authorization token of its own. Apple deliberately hides
 granted), so `getRequestStatusForAuthorization` — which only reports whether a
 prompt is still needed, never the grant result — is the correct API. A returning
 user who previously *denied* access is `.unnecessary` too: `activate()` runs, the
-queries return nothing, and the app shows the ordinary "No Workout Data" state
-(denied and genuinely-empty are indistinguishable by design).
+queries return nothing, and the app shows `NoHealthDataView` (denied and
+genuinely-empty are indistinguishable by design, so that view explains both).
 
 ### The zone-data pipeline (`fetchAllZoneData`)
 
@@ -458,15 +468,18 @@ bar.
 
 ### Refresh triggers
 
-Data is refreshed on three occasions:
+Data is refreshed on four occasions:
 
 - **On appear** — `ContentView.task` calls `start()`, which activates and fetches
   when access already persisted.
 - **On workout changes** — an `HKObserverQuery` fires `fetchAllZoneData()`
   whenever HealthKit reports new/changed workouts.
 - **On foreground** — `onChange(of: scenePhase)` refetches when the app becomes
-  active, but only if `accessPhase == .ready` and the last fetch was more than 15
-  minutes ago (throttling).
+  active and `accessPhase == .ready`, as decided by
+  `HealthKitManager.shouldRefreshOnForeground`: when the last fetch is more than 15
+  minutes old (throttling), or on every return while there is no workout data yet,
+  so access granted in Settings shows up as soon as the user comes back.
+- **Check Again** — the button in `NoHealthDataView`.
 
 Because both history series are recomputed from the cache and feed every mode,
 switching the segmented `DisplayMode` picker (Day / Week / Trends), paging the

@@ -32,7 +32,7 @@ LD_RUNPATH_SEARCH_PATHS = @executable_path/Frameworks
 
 GENERATE_INFOPLIST_FILE = YES
 INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO
-INFOPLIST_KEY_NSHealthShareUsageDescription = ZoneScope needs your heart rate and workout data to show time spent in each exercise zone.
+INFOPLIST_KEY_NSHealthShareUsageDescription = ZoneScope reads your workouts, heart rate, resting heart rate and date of birth to calculate the time you spend in each heart-rate zone. Your age is used only to estimate your maximum heart rate.
 INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*] = YES
 INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*] = YES
 INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*] = YES

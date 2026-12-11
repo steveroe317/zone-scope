@@ -23,6 +23,12 @@ the git history (March to December 2026).
 - Workout cache kept between launches, so a cold launch skips the full HealthKit backfill.
 - Privacy manifest, export-compliance declaration and a privacy policy.
 - iPhone and iPad support, iOS 26.0 or later.
+- A first-run screen for when there are no heart-rate workouts at all. Health access can't be
+  checked directly, so it explains both possible causes (access not allowed, or no workouts
+  recorded), shows how to fix each, and has a Check Again button. Returning to the app also
+  checks again.
+- The Health permission text names everything ZoneScope reads (workouts, heart rate, resting
+  heart rate, date of birth) and why it needs your age.
 
 ### Changed
 
