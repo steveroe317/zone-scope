@@ -43,6 +43,7 @@ settings live in `Config/*.xcconfig`; see [`SCHEMES.md`](SCHEMES.md). The
 - [Changelog](CHANGELOG.md)
 - [App Store readiness](docs/app-store-readiness.md)
 - [Privacy policy](docs/privacy-policy.md)
+- [Support page](docs/support.md)
 
 ## Privacy
 

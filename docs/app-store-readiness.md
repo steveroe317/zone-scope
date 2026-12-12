@@ -152,7 +152,7 @@ Things App Review could reasonably reject or question.
 | Screenshots (each required size) | ❌ | 6.9" iPhone and 13" iPad, real devices with real data |
 | Description and keywords | ❌ | Not drafted in the repo. `README.md` "Features" and `CHANGELOG.md` are good starting points |
 | Privacy policy URL | ✅ | https://www.roedesigns.com/zone-scope/privacy-policy, live and entered in App Store Connect (recorded 2026-12-10) |
-| Support URL | ❌ | Required; none recorded. Could be the same site as the privacy policy, with a contact address |
+| Support URL | ✅ | https://www.roedesigns.com/zone-scope/support (also at https://sites.google.com/view/www-roedesigns-com/zone-scope/support), live and loads signed out (checked 2026-12-11). Source text in `docs/support.md`; contact `support@roedesigns.com`. Still to be entered in App Store Connect |
 | Age rating | ❌ | Likely 4+: no objectionable content, no user-generated content, no social or location features. Answer the full questionnaire, including the new descriptors (due 2027-01-12) |
 
 ## App Store Connect checklist
@@ -197,8 +197,10 @@ Not rejection-causing on their own, but still open:
 
 - *(Done 2026-12-10.)* `docs/privacy-policy.md`: remove the stale "replace the contact address"
   note and record the hosted URL. Update "Last updated" whenever the text changes.
-- This document: record the support URL once it exists. *(Privacy-policy URL recorded
-  2026-12-10.)*
+- *(Done 2026-12-11.)* This document: record the privacy-policy and support URLs.
+- Hosted privacy-policy page: as of 2026-12-11 it still shows the old maintainer note ("Replace
+  the contact address below before publishing") and "Last updated: 2026-08-15". Re-paste it from
+  `docs/privacy-policy.md` without the maintainer note.
 - `CHANGELOG.md`: at release, move `[Unreleased]` to a dated `## [1.0.0]` heading and tag
   `v1.0.0` (`/dev-standards:release`).
 - `docs/architecture.md` "Known gaps" still summarizes the April review. Refresh it after the next
@@ -212,8 +214,9 @@ Not rejection-causing on their own, but still open:
    and date of birth.
 3. Surface HealthKit errors instead of discarding them, and re-queue a refresh that arrives during
    a fetch.
-4. *(Privacy policy done 2026-12-10: hosted, URL recorded, stale note fixed.)* Set up a support
-   URL.
+4. *(Done: privacy policy hosted and recorded 2026-12-10; support page hosted 2026-12-11.)*
+   Refresh the hosted privacy-policy page so it drops the maintainer note (see "Documentation
+   gaps").
 5. Capture screenshots on a real iPhone (6.9") and iPad (13") with Health data, and record a
    short demo video for the review notes.
 6. In App Store Connect:
