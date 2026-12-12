@@ -51,6 +51,9 @@ ZoneScope/
 │   ├── HealthKitManager+NoData.swift # hasWorkoutData + foreground-refresh rule
 │   ├── Sequence+ZoneHistoryPoint.swift # containsWorkoutData for any series
 │   ├── DisplayMode.swift          # Picker selection: day / week / trends
+│   ├── DisplayModePicker.swift    # Segmented Day · Week · Trends picker
+│   ├── ZoneLayout.swift           # Compact (iPhone-style) or regular (iPad) layout
+│   ├── TrendGranularityPicker.swift # Trends Daily · Weekly segmented control
 │   ├── TrendGranularity.swift     # Trends granularity: daily / weekly
 │   ├── ZoneMinutes.swift          # Per-zone minutes value type (+ summation)
 │   ├── Zone.swift                 # Shared zone metadata (number / name / color)
@@ -155,6 +158,11 @@ model class and its file-private cache entry:
   conform to, so one generic chart and one generic carousel render any series.
 - **`DisplayMode`** (`DisplayMode.swift`) — the picker's selection (`.day`,
   `.week`, `.history`, labeled "Trends").
+- **`ZoneLayout`** (`ZoneLayout.swift`) — `.compact` or `.regular`, built from both
+  size classes: regular only when horizontal **and** vertical are regular (an iPad
+  window of about half the screen or more). An iPhone Pro Max in landscape and narrow
+  iPad windows stay compact. Size classes pick the layout's structure; measured width
+  still picks density inside views.
 - **`TrendGranularity`** (`TrendGranularity.swift`) — the trends bar granularity
   (`.daily`, `.weekly`), `RawRepresentable` as a `String` so the user's choice
   persists in `@AppStorage`.
@@ -188,14 +196,18 @@ Views are small, single-responsibility structs in separate files (per the
 project's style guidelines):
 
 - **`ContentView`** — owns the `HealthKitManager` via `@State` and routes between
-  mutually exclusive UI states (see State machine below). Also owns the
+  mutually exclusive UI states (see State machine below). Derives the `ZoneLayout`
+  from the size classes: in the compact layout the `DisplayModePicker` sits under the
+  title, in the regular layout it moves to the navigation bar (`.principal`), as in
+  Calendar. Also owns the
   `@AppStorage("zoneVisibility")` preference, derives the visible `[Zone]` list
   passed to the chart views, and exposes the per-zone toggles (plus a "Show All
   Zones" reset) through a trailing toolbar `Menu` (shown only when
   `accessPhase == .ready`). Also owns the persisted
   `@AppStorage("trendGranularity")` preference and renders its **Daily · Weekly**
-  segmented control in a bottom `safeAreaInset` — shown only while the Trends
-  charts are on screen (`isShowingTrends`). A leading `info.circle` toolbar
+  segmented control (`TrendGranularityPicker`) — shown only while the Trends charts
+  are on screen (`isShowingTrends`) — in a bottom `safeAreaInset` in the compact
+  layout, or in the toolbar beside the Zones menu in the regular layout. A leading `info.circle` toolbar
   button — shown always, independent of `accessPhase` — presents the `AboutView`
   sheet.
 - **`AuthPromptView`** — pure presentational empty state; takes an `action`

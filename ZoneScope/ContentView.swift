@@ -14,6 +14,14 @@ struct ContentView: View {
     @AppStorage("zoneVisibility") private var zoneVisibility = ZoneVisibility.all
     @AppStorage("trendGranularity") private var trendGranularity = TrendGranularity.weekly
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+    /// The overall layout: iPhone-style, or the iPad layout when the window is regular
+    /// in both dimensions.
+    private var layout: ZoneLayout {
+        ZoneLayout(horizontal: horizontalSizeClass, vertical: verticalSizeClass)
+    }
 
     private var visibleZones: [Zone] {
         Zone.all.filter { zoneVisibility.isVisible($0.number) }
@@ -62,13 +70,10 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 16) {
-                Picker("Display", selection: $selectedMode) {
-                    ForEach(DisplayMode.allCases) { mode in
-                        Text(mode.rawValue).tag(mode)
-                    }
+                if layout == .compact {
+                    DisplayModePicker(selection: $selectedMode)
+                        .padding(.horizontal)
                 }
-                .pickerStyle(.segmented)
-                .padding(.horizontal)
 
                 Group {
                     if !healthKit.isHealthKitAvailable {
@@ -143,14 +148,9 @@ struct ContentView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .safeAreaInset(edge: .bottom) {
-                if isShowingTrends {
-                    Picker("Trend granularity", selection: $trendGranularity) {
-                        ForEach(TrendGranularity.allCases) { granularity in
-                            Text(granularity.rawValue).tag(granularity)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .padding(.horizontal)
+                if isShowingTrends && layout == .compact {
+                    TrendGranularityPicker(selection: $trendGranularity)
+                        .padding(.horizontal)
                     .padding(.top, 8)
                 }
             }
@@ -163,6 +163,18 @@ struct ContentView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("About", systemImage: "info.circle") {
                         showingAbout = true
+                    }
+                }
+                if layout == .regular {
+                    ToolbarItem(placement: .principal) {
+                        DisplayModePicker(selection: $selectedMode)
+                            .fixedSize()
+                    }
+                    if isShowingTrends {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            TrendGranularityPicker(selection: $trendGranularity)
+                                .fixedSize()
+                        }
                     }
                 }
                 if healthKit.accessPhase == .ready {

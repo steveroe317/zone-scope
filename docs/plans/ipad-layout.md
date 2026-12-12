@@ -29,6 +29,9 @@ Settled with the user (2026-12-11):
    picker reads **Overview · Trends**.
 2. **The segmented picker moves into the navigation bar** (`.principal`) on iPad. The
    iPhone keeps it under the title. No `TabView`.
+   - **No phase may remove existing functionality**, even temporarily (2026-12-12).
+     The iPad picker keeps Day · Week · Trends until the Overview exists. It changes
+     to Overview · Trends in the same phase that builds the Overview (phase 4).
 3. **Trends gets a width-scaled window plus selection**: an inspector on iPad, an
    annotation on iPhone.
 4. **Tap-a-day applies on iPhone too.**
@@ -85,11 +88,12 @@ Defaults chosen while writing the plan. Change any of them before building:
   (decision 6). `ContentView` reads both size classes from the environment and builds
   one `ZoneLayout`. Child views receive it as a value and don't read size classes
   themselves, so previews can force either layout.
-- `DisplayMode` gains `static func cases(for: ZoneLayout)` (`[.day, .week, .history]`
-  or `[.week, .history]`), `func title(in: ZoneLayout)` (`.week` reads "Overview" in the
-  regular layout), and `func resolved(for: ZoneLayout)` (`.day` → `.week` in the
-  regular layout), all pure. The picker's selection binding passes through `resolved`
-  so the stored mode never changes on a resize (decision 7).
+- In phase 4, `DisplayMode` gains `static func cases(for: ZoneLayout)`
+  (`[.day, .week, .history]` or `[.week, .history]`), `func title(in: ZoneLayout)`
+  (`.week` reads "Overview" in the regular layout), and
+  `func resolved(for: ZoneLayout)` (`.day` → `.week` in the regular layout), all pure.
+  The picker's selection binding passes through `resolved` so the stored mode never
+  changes on a resize (decision 7).
 
 ### Shared day selection
 
@@ -234,10 +238,9 @@ modes keeps your place.
 
 Each phase builds, passes the tests and lint, and can be committed on its own.
 
-1. **Layout detection and the navigation bar picker.** Add `ZoneLayout` and the
-   `DisplayMode` layout helpers. Put the picker in `.principal` and the granularity
-   control in the toolbar on iPad. In this phase, Overview renders the existing Week
-   carousel. Tests: size-class mapping; `DisplayMode` cases, titles and resolution.
+1. **Layout detection and the navigation bar picker.** Add `ZoneLayout`. On iPad, put
+   the Day · Week · Trends picker in `.principal` and the granularity control in the
+   toolbar. The modes stay the same as on iPhone. Tests: size-class mapping.
 2. **A full-window daily series and `DaySelection`.** Extend `historyDays`, make the
    bucketing static, add `DaySelection` and the week-aligned Day trim. CHANGELOG: the
    Day carousel and daily Trends go back a year. Tests: series ranges match;
@@ -247,7 +250,9 @@ Each phase builds, passes the tests and lint, and can be committed on its own.
    carousel `position` binding; the iPhone wiring. Tests: snapping a date to a bar
    start (pure helper). Device check: tapping each weekday, including a future day in
    the current week (ignored) and a day in the oldest week.
-4. **Overview (iPad).** `OverviewView`, chevrons, the highlight band. Add previews
+4. **Overview (iPad).** `OverviewView`, chevrons, the highlight band, and the
+   `DisplayMode` layout helpers that change the iPad picker to Overview · Trends.
+   Tests: `DisplayMode` cases, titles and resolution per layout. Add previews
    that use iPad traits with fixture data. The Simulator has no HealthKit data, so
    previews are the main way to check layouts before a device run.
 5. **Width-scaled Trends.** `TrendWindow` and its use in `ZoneHistoryChart`. Tests:
