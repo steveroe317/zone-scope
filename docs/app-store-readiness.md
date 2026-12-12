@@ -198,9 +198,9 @@ Not rejection-causing on their own, but still open:
 - *(Done 2026-12-10.)* `docs/privacy-policy.md`: remove the stale "replace the contact address"
   note and record the hosted URL. Update "Last updated" whenever the text changes.
 - *(Done 2026-12-11.)* This document: record the privacy-policy and support URLs.
-- Hosted privacy-policy page: as of 2026-12-11 it still shows the old maintainer note ("Replace
-  the contact address below before publishing") and "Last updated: 2026-08-15". Re-paste it from
-  `docs/privacy-policy.md` without the maintainer note.
+- *(Done 2026-12-11; confirmed by the owner in a fresh browser.)* Hosted privacy-policy page:
+  remove the old maintainer note ("Replace the contact address below before publishing").
+  Keep its "Last updated" date in step with `docs/privacy-policy.md`.
 - `CHANGELOG.md`: at release, move `[Unreleased]` to a dated `## [1.0.0]` heading and tag
   `v1.0.0` (`/dev-standards:release`).
 - `docs/architecture.md` "Known gaps" still summarizes the April review. Refresh it after the next
@@ -215,8 +215,7 @@ Not rejection-causing on their own, but still open:
 3. Surface HealthKit errors instead of discarding them, and re-queue a refresh that arrives during
    a fetch.
 4. *(Done: privacy policy hosted and recorded 2026-12-10; support page hosted 2026-12-11.)*
-   Refresh the hosted privacy-policy page so it drops the maintainer note (see "Documentation
-   gaps").
+   *(Done 2026-12-11.)* Refresh the hosted privacy-policy page so it drops the maintainer note.
 5. Capture screenshots on a real iPhone (6.9") and iPad (13") with Health data, and record a
    short demo video for the review notes.
 6. In App Store Connect:

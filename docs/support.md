@@ -53,13 +53,11 @@ workout it works out:
 
 and places it in a zone:
 
-| Zone | Name | Share of heart-rate reserve |
-|---|---|---|
-| 1 | Recovery | below 60% |
-| 2 | Aerobic Base | 60–70% |
-| 3 | Tempo | 70–80% |
-| 4 | Threshold | 80–90% |
-| 5 | Max Effort | 90% and above |
+- **Zone 1 · Recovery**: below 60%
+- **Zone 2 · Aerobic Base**: 60–70%
+- **Zone 3 · Tempo**: 70–80%
+- **Zone 4 · Threshold**: 80–90%
+- **Zone 5 · Max Effort**: 90% and above
 
 - **Maximum heart rate** is estimated from your age (220 − age). If Health has no date of birth,
   ZoneScope uses 190 bpm.
