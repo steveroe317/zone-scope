@@ -303,7 +303,15 @@ the current week.
 - **The fixed widths in `ZoneRowView`** (80 / 75 pt, a known gap from the 2026-04-09
   review) limit large Dynamic Type sizes in the narrower Overview cards and in the
   inspector. If the Dynamic Type check in the device matrix fails, fix them here.
-- **A sample-data mode for the Simulator** (DEBUG only) would make iPad layout checks
-  much cheaper than device runs. Consider it if previews aren't enough.
+- ~~A sample-data mode for the Simulator~~: added in phase 4 (`-ZoneScopeSampleData`),
+  since command-line agents can't view Xcode Previews.
+- **Sample data beyond Debug builds** (idea from the user, 2026-12-12). The same data
+  could produce App Store screenshots for devices the developer doesn't own, and let
+  App Review (or anyone unwilling to grant Health access) try the app without Health
+  data. This needs a visible, user-facing entry point, such as a "Try with Sample Data"
+  button on the access and no-data screens, because a launch argument isn't available
+  on a reviewer's device. It also needs a clear "Sample Data" label while active, and a
+  mention in the App Review notes so it isn't treated as a hidden feature. The sample
+  data never goes into HealthKit.
 - **A Trends inspector on iPhone** as a sheet, instead of the annotation, if the
   annotation turns out too cramped with five zones visible.

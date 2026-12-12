@@ -23,6 +23,9 @@ struct ZonePeriodCard<Point: ZoneHistoryPoint, Detail: View>: View {
     /// An optional secondary view shown beside the summary (e.g. the week's day chart).
     /// When `EmptyView`, the card shows the summary alone.
     private let detail: (Point) -> Detail
+    /// Previous/next buttons in the header, for pointer and VoiceOver users (the
+    /// Overview passes these; the iPhone carousels rely on swiping). `nil` hides them.
+    private let paging: CardPaging?
 
     init(
         point: Point,
@@ -31,6 +34,7 @@ struct ZonePeriodCard<Point: ZoneHistoryPoint, Detail: View>: View {
         maxHeartRate: Double,
         restingHeartRate: Double,
         visibleZones: [Zone],
+        paging: CardPaging? = nil,
         @ViewBuilder detail: @escaping (Point) -> Detail
     ) {
         self.point = point
@@ -39,7 +43,12 @@ struct ZonePeriodCard<Point: ZoneHistoryPoint, Detail: View>: View {
         self.maxHeartRate = maxHeartRate
         self.restingHeartRate = restingHeartRate
         self.visibleZones = visibleZones
+        self.paging = paging
         self.detail = detail
+    }
+
+    private var unitName: String {
+        component == .day ? "Day" : "Week"
     }
 
     /// A relative ("Today", "This Week") or absolute date title for the period.
@@ -71,8 +80,25 @@ struct ZonePeriodCard<Point: ZoneHistoryPoint, Detail: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title)
-                .font(.headline)
+            HStack {
+                Text(title)
+                    .font(.headline)
+                Spacer()
+                if let paging {
+                    ControlGroup {
+                        Button("Previous \(unitName)", systemImage: "chevron.left") {
+                            paging.previous?()
+                        }
+                        .disabled(paging.previous == nil)
+                        Button("Next \(unitName)", systemImage: "chevron.right") {
+                            paging.next?()
+                        }
+                        .disabled(paging.next == nil)
+                    }
+                    .labelStyle(.iconOnly)
+                    .fixedSize()
+                }
+            }
 
             if point.zoneMinutes.total > 0 {
                 AdaptiveSplitView {

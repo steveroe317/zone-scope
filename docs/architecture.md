@@ -50,12 +50,17 @@ ZoneScope/
 │   ├── HealthKitManager.swift     # Observable model: HealthKit access + zone math
 │   ├── HealthKitManager+NoData.swift # hasWorkoutData + foreground-refresh rule
 │   ├── Sequence+ZoneHistoryPoint.swift # containsWorkoutData for any series
-│   ├── HealthKitManager+Series.swift # Static weekly/daily series bucketing
+│   ├── HealthKitManager+Series.swift # Series bucketing, averages, publishSeries
+│   ├── HealthKitManager+SampleData.swift # DEBUG: made-up year for the Simulator
+│   ├── OverviewView.swift         # iPad Overview: linked week + day carousels
+│   ├── WeekCarousel.swift         # Week cards with their seven-day charts
+│   ├── DayCarousel.swift          # Day cards with their hourly charts
+│   ├── CardPaging.swift           # A card's previous/next button actions
 │   ├── ResolvedWorkout.swift      # A cached workout resolved against current HR params
 │   ├── Array+ZoneHistoryPoint.swift # Carousel leading trim (optionally week-aligned)
 │   ├── DaySelection.swift         # Shared selected day, clamped; week paging
 │   ├── DisplayMode.swift          # Picker selection: day / week / trends
-│   ├── DisplayModePicker.swift    # Segmented Day · Week · Trends picker
+│   ├── DisplayModePicker.swift    # Segmented mode picker (inline or nav bar)
 │   ├── ZoneLayout.swift           # Compact (iPhone-style) or regular (iPad) layout
 │   ├── TrendGranularityPicker.swift # Trends Daily · Weekly segmented control
 │   ├── TrendGranularity.swift     # Trends granularity: daily / weekly
@@ -169,7 +174,11 @@ resolved workouts into the period series:
   week boundaries; `weekStart` derives the week; `canSelect(_:)` rejects future days
   and days without cards. `bounds(for:)` computes the range from the daily series.
 - **`DisplayMode`** (`DisplayMode.swift`) — the picker's selection (`.day`,
-  `.week`, `.history`, labeled "Trends").
+  `.week`, `.history`, labeled "Trends"). Pure helpers adapt it to the layout:
+  `cases(for:)` (Overview · Trends when regular), `title(in:)` (`.week` reads
+  "Overview" when regular) and `resolved(for:)` (`.day` renders as `.week` when
+  regular). The stored mode is never rewritten on a resize, so a window that turns
+  regular and back keeps the user's choice.
 - **`ZoneLayout`** (`ZoneLayout.swift`) — `.compact` or `.regular`, built from both
   size classes: regular only when horizontal **and** vertical are regular (an iPad
   window of about half the screen or more). An iPhone Pro Max in landscape and narrow
@@ -211,7 +220,7 @@ project's style guidelines):
   mutually exclusive UI states (see State machine below). Derives the `ZoneLayout`
   from the size classes: in the compact layout the `DisplayModePicker` sits under the
   title, in the regular layout it moves to the navigation bar (`.principal`), as in
-  Calendar. Also owns the
+  Calendar, and reads Overview · Trends. Also owns the
   `@AppStorage("zoneVisibility")` preference, derives the visible `[Zone]` list
   passed to the chart views, and exposes the per-zone toggles (plus a "Show All
   Zones" reset) through a trailing toolbar `Menu` (shown only when
@@ -251,8 +260,17 @@ project's style guidelines):
   has a day card. An optional `selection: Binding<Date?>` drives a `ScrollPosition`
   (cards are identified by their start date): the carousel opens on it, writes back
   as the user swipes, and pages there when it is set from outside. Unbound, it opens
-  on the current period. The `containerRelativeFrame` count is the seam
-  for a future iPad multi-card layout.
+  on the current period. With `showsPagingButtons` (the Overview), each card gets
+  previous/next actions that page the carousel, disabled at either end.
+- **`WeekCarousel`** / **`DayCarousel`** — the Week and Day carousels with their card
+  charts (seven days against the weekday averages; 24 hours against that weekday's
+  hourly averages), so iPhone Day/Week mode and the Overview build them identically.
+- **`OverviewView`** — the iPad Overview (regular layout, `.week` mode): the Week
+  carousel and the Day carousel in an `AdaptiveSplitView`, side by side when the window
+  is wider than tall and stacked when taller. Both bind to the shared selected day, so
+  they stay in step; tapping a day in the week chart selects it in place
+  (`selectDayInPlace`) rather than switching modes, and the week chart marks the
+  selected day. Its preview loads the sample data at an iPad size.
 - **`ZonePeriodCard`** — one carousel page, generic over `ZoneHistoryPoint` and an
   optional secondary-view `Detail`: a dated header (relative "Today"/"This Week"/
   "Yesterday"/"Last Week", else a date or week range) over the body — the summary
@@ -260,8 +278,8 @@ project's style guidelines):
   `ContentUnavailableView` for an empty *past* period, or `NoWorkoutDataView` for the
   empty *current* period. In the has-data branch the summary is paired with the
   `detail` view via `AdaptiveSplitView`; a convenience init (`Detail == EmptyView`)
-  gives the Day card the summary alone. Split out (and card chrome kept separate from
-  the carousel) so an iPad layout can reuse it.
+  gives the Day card the summary alone. An optional `CardPaging` adds previous/next
+  buttons (icon-only, labeled "Previous Week" etc. for VoiceOver) to the header.
 - **`AdaptiveSplitView`** — a small reusable layout that places two views at roughly
   equal size, stacking them vertically when its space is taller than wide (portrait)
   and horizontally when wider than tall (landscape), chosen by measured aspect ratio
@@ -288,7 +306,9 @@ project's style guidelines):
   `SpatialTapGesture` through `chartGesture` (a tap, not drag selection, so it doesn't
   compete with the page swipe) is snapped to its bar with `period(containing:)`, and
   each started bar also gets a VoiceOver action ("Show Monday, December 7"). Future
-  bars are never offered. The week card passes it to open the tapped day. Behind each bar it draws that slot's 12-week average
+  bars are never offered. The week card passes it to open the tapped day. An optional
+  `highlighted` date draws a faint full-height `RectangleMark` band behind that bar
+  (the Overview's selected day), leaving the zone colors untouched. Behind each bar it draws that slot's 12-week average
   (`averages`, parallel to `points`) as a faint "high water mark" reference, stacked per
   zone in `zone.color.opacity(0.15)` — the same track treatment as `ZoneRowView`. The
   background uses explicit `yStart`/`yEnd` cumulative ranges so it stays out of the
@@ -344,9 +364,11 @@ HealthKit is unavailable; otherwise it renders on `HealthKitManager.accessPhase`
 3. **`.ready`** → `ProgressView` while the first fetch is pending
    (`isLoading || lastFetchDate == nil`); then `NoHealthDataView` if the history
    has no heart-rate data at all (`hasWorkoutData`, which checks `weeklyHistory` with
-   `containsWorkoutData`); otherwise `switch selectedMode`:
-   - **`.day` / `.week`** → `ZonePeriodCarousel` over `dailyHistory` /
-     `weeklyHistory`; each card owns its own empty state (rest vs. no-data).
+   `containsWorkoutData`); otherwise `switch selectedMode.resolved(for: layout)`:
+   - **`.day` / `.week`** (compact) → `DayCarousel` / `WeekCarousel` over
+     `dailyHistory` / `weeklyHistory`; each card owns its own empty state (rest vs.
+     no-data).
+   - **`.week`** (regular; `.day` resolves to it) → `OverviewView`.
    - **`.history`** → `TrendsView` renders a `ZoneHistoryChart` for the selected
      granularity (else `NoWorkoutDataView`), with the Daily/Weekly control pinned
      in `ContentView`'s bottom `safeAreaInset`.
@@ -427,7 +449,7 @@ The series rebuilt in step 6 come purely from the resolved cache — no addition
    `dailyHistory`, and — from the resolved per-hour maps — each day's 24 hours into
    `DailyZoneData.hours` for the day card's chart. Both include empty buckets so the
    timelines have no gaps — and both feed the Day/Week carousels as well as the Trends
-   charts. `recomputeAverages(from:)` then derives the card charts' baselines from the same
+   charts. `averages(from:now:calendar:)` then derives the card charts' baselines from the same
    data: average zone minutes **per weekday** (`weekdayAverages`) and **per hour within
    each weekday** (`hourlyAveragesByWeekday`) over the `averageWeeks = 12` most recent
    *complete* weeks — the current partial week is excluded so it can't dilute them, and
@@ -435,6 +457,16 @@ The series rebuilt in step 6 come purely from the resolved cache — no addition
 
 `isLoading` guards against overlapping runs (early-return if already loading),
 and `lastFetchDate` records the run time to drive throttled refreshes.
+
+### Sample data (Debug only)
+
+The Simulator has no HealthKit data, so Debug builds launched with
+`-ZoneScopeSampleData` skip `start()` and the foreground refresh and call
+`loadSampleData()` instead (`HealthKitManager+SampleData.swift`). It generates a
+deterministic year of workouts (seeded SplitMix64: morning and evening sessions, about
+two rest days a week, volume building over the year, always a session today) as
+`ResolvedWorkout`s and publishes them through the same `publishSeries(from:now:)` as
+real data. The file is wrapped in `#if DEBUG`, so Release builds don't contain it.
 
 ### Measuring the fetch (`Signposts.swift`)
 

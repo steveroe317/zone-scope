@@ -309,13 +309,7 @@ final class HealthKitManager {
             return ResolvedWorkout(startDate: cached.startDate, zoneMinutes: aggregate, hourlyZoneMinutes: hourly)
         }
 
-        let now = Date()
-        let start = historyStartDate
-        weeklyHistory = Self.weeklyHistory(from: resolved, start: start, now: now, calendar: .zoneScope)
-        dailyHistory = Self.dailyHistory(from: resolved, start: start, now: now, calendar: .zoneScope)
-        let averages = recomputeAverages(from: resolved)
-        weekdayAverages = averages.weekday
-        hourlyAveragesByWeekday = averages.hourly
+        publishSeries(from: resolved, now: Date())
     }
 
     private func fetchWorkoutObjects(since startDate: Date) async -> [HKWorkout] {
@@ -335,35 +329,6 @@ final class HealthKitManager {
             }
             healthStore.execute(query)
         }
-    }
-
-    /// Averages zone minutes per weekday, and per hour within each weekday, over the
-    /// `averageWeeks` most recent *complete* weeks — the current partial week is excluded
-    /// so it can't dilute the averages. Rest days count as zero (the divisor is always
-    /// the full week count), giving a true "average Monday" that active days exceed.
-    private func recomputeAverages(from resolved: [ResolvedWorkout]) -> (weekday: [ZoneMinutes], hourly: [[ZoneMinutes]]) {
-        let calendar = Calendar.zoneScope
-        let now = Date()
-        let windowEnd = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
-        let windowStart = calendar.date(byAdding: .weekOfYear, value: -Self.averageWeeks, to: windowEnd) ?? windowEnd
-
-        var weekdaySums = [ZoneMinutes](repeating: ZoneMinutes(), count: 7)
-        var hourlySums = [[ZoneMinutes]](repeating: [ZoneMinutes](repeating: ZoneMinutes(), count: 24), count: 7)
-
-        for entry in resolved where entry.startDate >= windowStart && entry.startDate < windowEnd {
-            weekdaySums[calendar.mondayFirstIndex(for: entry.startDate)] += entry.zoneMinutes
-            for (hourStart, minutes) in entry.hourlyZoneMinutes {
-                let weekday = calendar.mondayFirstIndex(for: hourStart)
-                let hour = calendar.component(.hour, from: hourStart)
-                hourlySums[weekday][hour] += minutes
-            }
-        }
-
-        let factor = 1 / Double(Self.averageWeeks)
-        return (
-            weekdaySums.map { $0.scaled(by: factor) },
-            hourlySums.map { $0.map { $0.scaled(by: factor) } }
-        )
     }
 
     /// Reads a workout's heart-rate samples and reduces them to per-hour BPM histograms,

@@ -97,11 +97,28 @@ struct ContentView: View {
         )
     }
 
-    /// A tap on a day in a week card's chart: open that day in Day mode.
+    /// A tap on a day in the Overview's week chart: select it in place, which pages the
+    /// Overview's day card there.
+    private func selectDayInPlace(_ day: Date) {
+        guard daySelection?.canSelect(day) == true else { return }
+        updateDaySelection { $0.select(day) }
+    }
+
+    /// A tap on a day in a week card's chart (iPhone): open that day in Day mode.
     private func showDay(_ day: Date) {
         guard daySelection?.canSelect(day) == true else { return }
         updateDaySelection { $0.select(day) }
         selectedMode = .day
+    }
+
+    /// Debug builds launched with `-ZoneScopeSampleData` show made-up data instead of
+    /// reading HealthKit, so layouts can be checked in the Simulator.
+    private var usesSampleData: Bool {
+        #if DEBUG
+        HealthKitManager.isUsingSampleData
+        #else
+        false
+        #endif
     }
 
     private func visibilityBinding(for number: Int) -> Binding<Bool> {
@@ -115,7 +132,7 @@ struct ContentView: View {
         NavigationStack {
             VStack(spacing: 16) {
                 if layout == .compact {
-                    DisplayModePicker(selection: $selectedMode)
+                    DisplayModePicker(selection: $selectedMode, layout: layout)
                         .padding(.horizontal)
                 }
 
@@ -142,7 +159,7 @@ struct ContentView: View {
                                     Task { await healthKit.fetchAllZoneData() }
                                 }
                             } else {
-                                switch selectedMode {
+                                switch selectedMode.resolved(for: layout) {
                                 case .history:
                                     TrendsView(
                                         dailyHistory: healthKit.dailyHistory,
@@ -151,42 +168,52 @@ struct ContentView: View {
                                         granularity: trendGranularity
                                     )
                                 case .day:
-                                    ZonePeriodCarousel(
-                                        points: healthKit.dailyHistory,
-                                        component: .day,
+                                    DayCarousel(
+                                        days: healthKit.dailyHistory,
                                         maxHeartRate: healthKit.maxHeartRate,
                                         restingHeartRate: healthKit.restingHeartRate,
                                         visibleZones: visibleZones,
+                                        hourlyAveragesByWeekday: healthKit.hourlyAveragesByWeekday,
+                                        upperBound: dailyChartUpperBound,
                                         selection: dayCarouselSelection
-                                    ) { day in
-                                        ZoneBarChart(
-                                            points: day.hours,
+                                    )
+                                case .week where layout == .regular:
+                                    OverviewView {
+                                        WeekCarousel(
+                                            weeks: healthKit.weeklyHistory,
+                                            maxHeartRate: healthKit.maxHeartRate,
+                                            restingHeartRate: healthKit.restingHeartRate,
                                             visibleZones: visibleZones,
-                                            component: .hour,
-                                            averages: healthKit.hourlyAveragesByWeekday[
-                                                Calendar.zoneScope.mondayFirstIndex(for: day.dayStart)
-                                            ],
-                                            upperBound: dailyChartUpperBound
+                                            weekdayAverages: healthKit.weekdayAverages,
+                                            upperBound: weeklyChartUpperBound,
+                                            selection: weekCarouselSelection,
+                                            highlightedDay: daySelection?.day,
+                                            showsPagingButtons: true,
+                                            onSelectDay: selectDayInPlace
+                                        )
+                                    } day: {
+                                        DayCarousel(
+                                            days: healthKit.dailyHistory,
+                                            maxHeartRate: healthKit.maxHeartRate,
+                                            restingHeartRate: healthKit.restingHeartRate,
+                                            visibleZones: visibleZones,
+                                            hourlyAveragesByWeekday: healthKit.hourlyAveragesByWeekday,
+                                            upperBound: dailyChartUpperBound,
+                                            selection: dayCarouselSelection,
+                                            showsPagingButtons: true
                                         )
                                     }
                                 case .week:
-                                    ZonePeriodCarousel(
-                                        points: healthKit.weeklyHistory,
-                                        component: .weekOfYear,
+                                    WeekCarousel(
+                                        weeks: healthKit.weeklyHistory,
                                         maxHeartRate: healthKit.maxHeartRate,
                                         restingHeartRate: healthKit.restingHeartRate,
                                         visibleZones: visibleZones,
-                                        selection: weekCarouselSelection
-                                    ) { week in
-                                        ZoneBarChart(
-                                            points: week.days,
-                                            visibleZones: visibleZones,
-                                            component: .day,
-                                            averages: healthKit.weekdayAverages,
-                                            upperBound: weeklyChartUpperBound,
-                                            onSelect: showDay
-                                        )
-                                    }
+                                        weekdayAverages: healthKit.weekdayAverages,
+                                        upperBound: weeklyChartUpperBound,
+                                        selection: weekCarouselSelection,
+                                        onSelectDay: showDay
+                                    )
                                 }
                             }
                         }
@@ -214,7 +241,7 @@ struct ContentView: View {
                 }
                 if layout == .regular {
                     ToolbarItem(placement: .principal) {
-                        DisplayModePicker(selection: $selectedMode)
+                        DisplayModePicker(selection: $selectedMode, layout: layout)
                             .fixedSize()
                     }
                     if isShowingTrends {
@@ -246,7 +273,7 @@ struct ContentView: View {
                 }
             }
             .onChange(of: scenePhase) { _, newPhase in
-                guard newPhase == .active, healthKit.accessPhase == .ready else { return }
+                guard newPhase == .active, healthKit.accessPhase == .ready, !usesSampleData else { return }
                 if HealthKitManager.shouldRefreshOnForeground(
                     lastFetchDate: healthKit.lastFetchDate,
                     hasWorkoutData: healthKit.hasWorkoutData,
@@ -256,7 +283,13 @@ struct ContentView: View {
                 }
             }
             .task {
-                await healthKit.start()
+                if usesSampleData {
+                    #if DEBUG
+                    healthKit.loadSampleData()
+                    #endif
+                } else {
+                    await healthKit.start()
+                }
             }
         }
     }

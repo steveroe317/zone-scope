@@ -28,8 +28,11 @@ the git history (March to December 2026).
   place, and swiping weeks keeps the weekday.
 - Day mode and daily Trends go back a year, as Week mode does (previously 90 days). The Day
   carousel starts on the Monday of your first week with workouts.
-- On iPad, the Day · Week · Trends picker sits in the navigation bar and the Trends
-  Daily · Weekly control in the toolbar. Narrow iPad windows keep the iPhone layout.
+- iPad Overview: the week and a selected day of that week side by side (landscape) or
+  stacked (portrait). Tap a day in the week chart to show it; swiping either card, or
+  using its previous/next buttons, keeps the two in step. On iPad the picker in the
+  navigation bar reads Overview · Trends, and the Trends Daily · Weekly control sits in
+  the toolbar. Narrow iPad windows keep the iPhone layout.
 - A first-run screen for when there are no heart-rate workouts at all. Health access can't be
   checked directly, so it explains both possible causes (access not allowed, or no workouts
   recorded), shows how to fix each, and has a Check Again button. Returning to the app also

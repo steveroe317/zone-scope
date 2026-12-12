@@ -26,7 +26,8 @@ has no birth date), and resting HR is read from Health (60 bpm if none is record
 - Xcode 26 or later (Swift 6 language mode, SwiftUI)
 - iOS 26.0+, iPhone and iPad
 - A device with Apple Health workout + heart-rate data (HealthKit has no such
-  data in the Simulator)
+  data in the Simulator; to check layouts there, run a Debug build with the launch
+  argument `-ZoneScopeSampleData` for made-up data)
 
 No third-party dependencies.
 

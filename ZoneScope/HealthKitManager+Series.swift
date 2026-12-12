@@ -8,6 +8,18 @@ import Foundation
 /// Building the period series from resolved workouts. Pure functions of their inputs,
 /// so the bucketing is unit-testable without HealthKit.
 extension HealthKitManager {
+    /// Rebuilds and publishes every derived series (weekly, daily, and the card charts'
+    /// averages) from workouts resolved against the current heart-rate parameters.
+    func publishSeries(from resolved: [ResolvedWorkout], now: Date) {
+        let calendar = Calendar.zoneScope
+        let start = Self.historyStartDate(now: now, calendar: calendar)
+        weeklyHistory = Self.weeklyHistory(from: resolved, start: start, now: now, calendar: calendar)
+        dailyHistory = Self.dailyHistory(from: resolved, start: start, now: now, calendar: calendar)
+        let averages = Self.averages(from: resolved, now: now, calendar: calendar)
+        weekdayAverages = averages.weekday
+        hourlyAveragesByWeekday = averages.hourly
+    }
+
     /// Buckets resolved workouts into contiguous calendar weeks from the week starting
     /// `start` through the week containing `now`, including empty weeks so the timeline
     /// has no gaps.
@@ -76,5 +88,36 @@ extension HealthKitManager {
             }
             return DailyZoneData(dayStart: dayStart, zoneMinutes: buckets[dayStart] ?? ZoneMinutes(), hours: hours)
         }
+    }
+
+    /// Averages zone minutes per weekday, and per hour within each weekday, over the
+    /// `averageWeeks` most recent *complete* weeks — the current partial week is excluded
+    /// so it can't dilute the averages. Rest days count as zero (the divisor is always
+    /// the full week count), giving a true "average Monday" that active days exceed.
+    static func averages(
+        from resolved: [ResolvedWorkout],
+        now: Date,
+        calendar: Calendar
+    ) -> (weekday: [ZoneMinutes], hourly: [[ZoneMinutes]]) {
+        let windowEnd = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
+        let windowStart = calendar.date(byAdding: .weekOfYear, value: -Self.averageWeeks, to: windowEnd) ?? windowEnd
+
+        var weekdaySums = [ZoneMinutes](repeating: ZoneMinutes(), count: 7)
+        var hourlySums = [[ZoneMinutes]](repeating: [ZoneMinutes](repeating: ZoneMinutes(), count: 24), count: 7)
+
+        for entry in resolved where entry.startDate >= windowStart && entry.startDate < windowEnd {
+            weekdaySums[calendar.mondayFirstIndex(for: entry.startDate)] += entry.zoneMinutes
+            for (hourStart, minutes) in entry.hourlyZoneMinutes {
+                let weekday = calendar.mondayFirstIndex(for: hourStart)
+                let hour = calendar.component(.hour, from: hourStart)
+                hourlySums[weekday][hour] += minutes
+            }
+        }
+
+        let factor = 1 / Double(Self.averageWeeks)
+        return (
+            weekdaySums.map { $0.scaled(by: factor) },
+            hourlySums.map { $0.map { $0.scaled(by: factor) } }
+        )
     }
 }

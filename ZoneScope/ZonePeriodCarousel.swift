@@ -30,6 +30,9 @@ struct ZonePeriodCarousel<Point: ZoneHistoryPoint, Detail: View>: View {
     /// carousel) opens on the current period.
     private let selection: Binding<Date?>?
 
+    /// Whether cards show previous/next buttons (the iPad Overview).
+    private let showsPagingButtons: Bool
+
     @State private var scrollPosition: ScrollPosition
 
     init(
@@ -39,8 +42,10 @@ struct ZonePeriodCarousel<Point: ZoneHistoryPoint, Detail: View>: View {
         restingHeartRate: Double,
         visibleZones: [Zone],
         selection: Binding<Date?>? = nil,
+        showsPagingButtons: Bool = false,
         @ViewBuilder detail: @escaping (Point) -> Detail
     ) {
+        self.showsPagingButtons = showsPagingButtons
         self.points = points
         self.component = component
         self.maxHeartRate = maxHeartRate
@@ -64,11 +69,24 @@ struct ZonePeriodCarousel<Point: ZoneHistoryPoint, Detail: View>: View {
         points.trimmedToFirstData(alignedTo: component == .day ? .weekOfYear : nil)
     }
 
+    /// The previous/next actions for the card at `index`, or `nil` when the carousel
+    /// shows no buttons.
+    private func paging(at index: Int, in cards: ArraySlice<Point>) -> CardPaging? {
+        guard showsPagingButtons else { return nil }
+        let previous = index > cards.startIndex ? cards[index - 1].date : nil
+        let next = index < cards.endIndex - 1 ? cards[index + 1].date : nil
+        return CardPaging(
+            previous: previous.map { date in { withAnimation { scrollPosition.scrollTo(id: date) } } },
+            next: next.map { date in { withAnimation { scrollPosition.scrollTo(id: date) } } }
+        )
+    }
+
     var body: some View {
         let currentID = points.last?.id
+        let cards = cards
         ScrollView(.horizontal) {
             LazyHStack(spacing: 0) {
-                ForEach(cards) { point in
+                ForEach(cards.enumerated(), id: \.element.id) { offset, point in
                     ZonePeriodCard(
                         point: point,
                         component: component,
@@ -76,6 +94,7 @@ struct ZonePeriodCarousel<Point: ZoneHistoryPoint, Detail: View>: View {
                         maxHeartRate: maxHeartRate,
                         restingHeartRate: restingHeartRate,
                         visibleZones: visibleZones,
+                        paging: paging(at: cards.startIndex + offset, in: cards),
                         detail: detail
                     )
                     .containerRelativeFrame(.horizontal)

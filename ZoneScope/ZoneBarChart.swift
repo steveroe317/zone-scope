@@ -28,6 +28,10 @@ struct ZoneBarChart<Point: ZoneHistoryPoint>: View {
     /// action). `nil` leaves the chart non-interactive. Bars after `now` (future days in
     /// the current week) are never offered.
     var onSelect: ((Date) -> Void)?
+    /// A bar to mark as selected (the Overview's selected day) with a faint full-height
+    /// band behind it, leaving the zone colors untouched. `nil`, or a date outside the
+    /// chart, marks nothing.
+    var highlighted: Date?
 
     /// Label every Nth bar: all days for a week, every 6th hour for a day (12A/6A/12P/6P).
     private var labelStride: Int {
@@ -70,6 +74,14 @@ struct ZoneBarChart<Point: ZoneHistoryPoint>: View {
         return points.filter { $0.date <= now }
     }
 
+    /// The highlighted bar's slot, if it is one of this chart's bars.
+    private var highlightedSpan: (start: Date, end: Date)? {
+        guard let highlighted,
+              let point = points.period(containing: highlighted, component: component),
+              let end = Calendar.zoneScope.date(byAdding: component, value: 1, to: point.date) else { return nil }
+        return (point.date, end)
+    }
+
     private func select(at date: Date) {
         guard let onSelect,
               let point = points.period(containing: date, component: component),
@@ -79,6 +91,15 @@ struct ZoneBarChart<Point: ZoneHistoryPoint>: View {
 
     var body: some View {
         Chart {
+            if let span = highlightedSpan {
+                RectangleMark(
+                    xStart: .value("Time", span.start),
+                    xEnd: .value("Time", span.end)
+                )
+                .foregroundStyle(Color.primary.opacity(0.08))
+                .clipShape(.rect(cornerRadius: 6))
+                .accessibilityHidden(true)
+            }
             ForEach(points.enumerated(), id: \.element.id) { index, point in
                 // The average, drawn first so the actual bar covers it. Explicit y
                 // ranges keep it out of the foreground's automatic stacking.

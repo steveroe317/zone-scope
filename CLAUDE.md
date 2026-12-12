@@ -29,8 +29,9 @@ xcodebuild -scheme ZoneScope-Production -destination 'generic/platform=iOS' \
 swiftlint --baseline .swiftlint.baseline
 ```
 
-HealthKit has no workout or heart-rate data in the Simulator. Check anything that depends
-on real data on a device.
+HealthKit has no workout or heart-rate data in the Simulator. To check layouts there, launch
+a Debug build with `-ZoneScopeSampleData`, which shows a made-up year of workouts
+(`HealthKitManager+SampleData.swift`). Check anything that depends on real data on a device.
 
 ## Architecture
 
