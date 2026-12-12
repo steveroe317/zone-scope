@@ -21,6 +21,7 @@ App-specific deviations belong under "Exceptions to the standards" in `CLAUDE.md
 | `docs/code-reviews/` | Dated code reviews, `YYYY-MM-DD.md` |
 | `docs/app-store-readiness.md` | Store-submission audit, refreshed before each release |
 | `docs/privacy-policy.md` | Required if the app collects or reads personal data |
+| `docs/support.md` | Source text for the hosted support page (the store's Support URL) |
 | `.copier-answers.yml` | Template answers and version. Never edit by hand. |
 
 ## Documentation rules
