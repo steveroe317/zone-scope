@@ -12,8 +12,9 @@ import SwiftUI
 /// type and driven by the shared history series, so the Day and Week modes reuse it.
 ///
 /// The visible range starts at the first period that has data (or the current period
-/// if none), trimming leading empty periods; the carousel opens on the current
-/// period and swipes back in time.
+/// if none), trimming leading empty periods; the Day carousel moves that start back to
+/// the Monday of its week. The carousel opens on the current period and swipes back
+/// in time.
 struct ZonePeriodCarousel<Point: ZoneHistoryPoint, Detail: View>: View {
     /// The full contiguous history, oldest → newest, current period last.
     let points: [Point]
@@ -42,12 +43,10 @@ struct ZonePeriodCarousel<Point: ZoneHistoryPoint, Detail: View>: View {
     }
 
     /// The cards to show: from the first period with data (or the current period if
-    /// there is no data anywhere) through the current period.
+    /// there is no data anywhere) through the current period. Day cards start on the
+    /// Monday of the first week with data, matching the first week card's chart.
     private var cards: ArraySlice<Point> {
-        guard let start = points.firstIndex(where: { $0.zoneMinutes.total > 0 }) ?? points.indices.last else {
-            return points[points.startIndex..<points.startIndex]
-        }
-        return points[start...]
+        points.trimmedToFirstData(alignedTo: component == .day ? .weekOfYear : nil)
     }
 
     var body: some View {

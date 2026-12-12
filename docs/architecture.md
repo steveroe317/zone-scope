@@ -7,8 +7,8 @@ samples from HealthKit and visualizes how much time they spent in each of five
 heart-rate training zones. A segmented picker offers three modes: **Day** and
 **Week**, each a swipeable carousel of dated cards showing that period's per-zone
 breakdown (page back through previous days/weeks), and a **Trends** mode showing a
-stacked-bar time-series at a selectable granularity — one bar per day across the
-past 90 days, or one bar per week across the past year. Each zone can be shown
+stacked-bar time-series across the past year at a selectable granularity — one bar
+per day or one bar per week. Each zone can be shown
 or hidden individually (at least one always visible) to focus on the zones of
 interest. It is a read-only client of Apple Health: it writes nothing back, has
 no network layer, no accounts, and stores no domain data of its own — it persists
@@ -50,6 +50,10 @@ ZoneScope/
 │   ├── HealthKitManager.swift     # Observable model: HealthKit access + zone math
 │   ├── HealthKitManager+NoData.swift # hasWorkoutData + foreground-refresh rule
 │   ├── Sequence+ZoneHistoryPoint.swift # containsWorkoutData for any series
+│   ├── HealthKitManager+Series.swift # Static weekly/daily series bucketing
+│   ├── ResolvedWorkout.swift      # A cached workout resolved against current HR params
+│   ├── Array+ZoneHistoryPoint.swift # Carousel leading trim (optionally week-aligned)
+│   ├── DaySelection.swift         # Shared selected day, clamped; week paging
 │   ├── DisplayMode.swift          # Picker selection: day / week / trends
 │   ├── DisplayModePicker.swift    # Segmented Day · Week · Trends picker
 │   ├── ZoneLayout.swift           # Compact (iPhone-style) or regular (iPad) layout
@@ -132,7 +136,8 @@ truth, views observe it and render.
 ### Data & domain layer
 
 The domain types each live in their own file; `HealthKitManager.swift` holds the
-model class and its file-private cache entry:
+model class, and `HealthKitManager+Series.swift` the static functions that bucket
+resolved workouts into the period series:
 
 - **`ZoneMinutes`** (`ZoneMinutes.swift`) — a value type accumulating minutes
   across the five zones, with a `total`, an integer `subscript(zone:)`, and `+` /
@@ -156,6 +161,12 @@ model class and its file-private cache entry:
 - **`ZoneHistoryPoint`** (`ZoneHistoryPoint.swift`) — a `nonisolated` protocol
   (`date` + `zoneMinutes`) that `WeeklyZoneData`, `DailyZoneData`, and `HourlyZoneData`
   conform to, so one generic chart and one generic carousel render any series.
+- **`DaySelection`** (`DaySelection.swift`) — the one selected day shared by the Day
+  and Week views (wired into the UI in later phases of `docs/plans/ipad-layout.md`).
+  Always a day start clamped to `bounds`: from the first day with a card through
+  today. `moveWeek(by:)` keeps the weekday, clamping into the current or first week;
+  `moveDay(by:)` crosses week boundaries; `weekStart` derives the week.
+  `bounds(for:)` computes the range from the daily series.
 - **`DisplayMode`** (`DisplayMode.swift`) — the picker's selection (`.day`,
   `.week`, `.history`, labeled "Trends").
 - **`ZoneLayout`** (`ZoneLayout.swift`) — `.compact` or `.regular`, built from both
@@ -181,7 +192,7 @@ model class and its file-private cache entry:
   `isExcludedFromBackup` — App Review prohibits storing health data in iCloud. A
   `schemaVersion` mismatch or any decode failure discards the file and rebuilds; every
   operation is best-effort, since the cache is purely an optimization.
-- **`ResolvedWorkout`** (file-private in `HealthKitManager.swift`) — a cached workout with
+- **`ResolvedWorkout`** (`ResolvedWorkout.swift`) — a cached workout with
   its zone minutes resolved against the *current* HR parameters, rebuilt on each
   recompute.
 - **`HealthKitManager`** — a `@MainActor @Observable final class` that is the
@@ -226,9 +237,12 @@ project's style guidelines):
   `containerRelativeFrame(.horizontal)`) generic over `ZoneHistoryPoint`, fed the
   day or week series and the matching `Calendar.Component`. Opens on the current
   period (`.defaultScrollAnchor(.trailing)`) and swipes back in time. Trims
-  **leading** empty periods: the first card is the earliest period with data (or the
-  current period if there is no data at all), so you never swipe through empty
-  history before your first workout. The `containerRelativeFrame` count is the seam
+  **leading** empty periods (`trimmedToFirstData(alignedTo:)` in
+  `Array+ZoneHistoryPoint.swift`): the first card is the earliest period with data
+  (or the current period if there is no data at all), so you never swipe through
+  empty history before your first workout. The Day carousel aligns that start back to
+  the Monday of the first week with data, so every day in the first week card's chart
+  has a day card. The `containerRelativeFrame` count is the seam
   for a future iPad multi-card layout.
 - **`ZonePeriodCard`** — one carousel page, generic over `ZoneHistoryPoint` and an
   optional secondary-view `Detail`: a dated header (relative "Today"/"This Week"/
@@ -391,11 +405,12 @@ session instead of waiting:
    rewrite the file.
 
 The series rebuilt in step 6 come purely from the resolved cache — no additional
-   HealthKit queries: `recomputeWeeklyHistory(from:)` buckets workouts into
+   HealthKit queries: `weeklyHistory(from:start:now:calendar:)` buckets workouts into
    contiguous calendar weeks (`historyWeeks = 52`) to build the `weeklyHistory`
    series — and in the same pass buckets each week's seven days (Monday–Sunday) into
-   `WeeklyZoneData.days` for the weekly card's chart — and `recomputeDailyHistory(from:)`
-   buckets them into contiguous calendar days (`historyDays = 90`) to build
+   `WeeklyZoneData.days` for the weekly card's chart — and
+   `dailyHistory(from:start:now:calendar:)` buckets them into contiguous calendar days
+   over the same window (from the first Monday through today) to build
    `dailyHistory`, and — from the resolved per-hour maps — each day's 24 hours into
    `DailyZoneData.hours` for the day card's chart. Both include empty buckets so the
    timelines have no gaps — and both feed the Day/Week carousels as well as the Trends
@@ -531,9 +546,8 @@ trigger no HealthKit access.
 - **Fixed ~52-week query horizon.** Everything is derived from a single
   `historyStartDate` fetch (`historyWeeks = 52`), which bounds cost but also caps
   the weekly views (Week carousel and weekly Trends) at the last ~52 weeks and
-  excludes anything older. The daily views (Day carousel and daily Trends) use a
-  shorter 90-day (`historyDays = 90`) slice of the same cached data — no separate
-  fetch.
+  excludes anything older. The daily views (Day carousel and daily Trends) cover the
+  same window from the same cached data — no separate fetch.
 - **Calendar periods, not rolling windows.** The Day and Week carousels page over
   calendar days and calendar weeks (the pageable units from `dailyHistory` /
   `weeklyHistory`), so the current Week card is the partial calendar week — not a
@@ -572,7 +586,8 @@ entirely. The force-unwraps on `HKObjectType` lookups, hardcoded frame widths in
 `ZoneRowView` remain open. A test target now exists (`ZoneScopeTests`), but so far it
 only covers `ZoneVisibility`. The pure logic added since —
 `buildHistogram` and `HourlyHeartRateHistogram.zoneMinutes(maxHeartRate:restingHeartRate:)`,
-`recomputeWeeklyHistory(from:)` / `recomputeDailyHistory(from:)` bucketing, the
+the weekly/daily series bucketing (now covered by `HistorySeriesTests`), the
 `ZoneMinutes` `+` operator, `ZoneVisibility` (bitmask round-trip and the
 "at least one visible" invariant), `visibleTotal`, `zoneLimit(for:)`, `ZoneChartScale`,
-and the carousel's leading-empty trim — are the next candidates for coverage.
+and the carousel's leading-empty trim (now covered) — are the next candidates for
+coverage.

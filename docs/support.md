@@ -83,8 +83,8 @@ visible. **Show All Zones** turns them all back on.
 
 - **Day** and **Week**: a bar chart of time in each zone for one day or one week. Swipe to see
   earlier periods.
-- **Trends**: stacked bars over time, either one bar per day for the past 90 days or one bar per
-  week for the past year.
+- **Trends**: stacked bars over time for the past year, either one bar per day or one bar per
+  week.
 
 ### New workouts aren't showing up.
 

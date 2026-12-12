@@ -9,17 +9,6 @@ import Foundation
 import HealthKit
 import OSLog
 
-/// A cached workout with its zone minutes resolved against the current heart-rate
-/// parameters. Rebuilt on each recompute, which is what lets a max/resting HR change
-/// cost a re-bucket instead of re-reading every workout from HealthKit.
-private struct ResolvedWorkout {
-    let startDate: Date
-    let zoneMinutes: ZoneMinutes
-    /// Zone minutes bucketed by the clock hour they fell in, keyed by that hour's start
-    /// date. Feeds the day card's per-hour chart.
-    let hourlyZoneMinutes: [Date: ZoneMinutes]
-}
-
 enum AccessPhase {
     case determining
     case needsAuthorization
@@ -59,27 +48,22 @@ final class HealthKitManager {
     /// time waiting on HealthKit, so overlapping them is where the speed-up comes from.
     private let maxConcurrentQueries = 6
 
-    /// Number of weeks of history fetched and shown in the weekly view.
+    /// Number of weeks of history fetched and shown. The daily series covers the same
+    /// window, so every week's days can be shown as day cards.
     static let historyWeeks = 52
-
-    /// Number of days shown in the daily trends view.
-    static let historyDays = 90
 
     /// Number of weeks averaged for the cards' "high water mark" chart backgrounds.
     static let averageWeeks = 12
 
     /// Start of the earliest week included in the fetch/history window.
     private var historyStartDate: Date {
-        let calendar = Calendar.zoneScope
-        let earliest = calendar.date(byAdding: .weekOfYear, value: -(Self.historyWeeks - 1), to: Date()) ?? Date()
-        return calendar.dateInterval(of: .weekOfYear, for: earliest)?.start ?? earliest
+        Self.historyStartDate(now: Date(), calendar: .zoneScope)
     }
 
-    /// Start of the earliest day included in the daily trends window.
-    private var dailyHistoryStartDate: Date {
-        let calendar = Calendar.current
-        let earliest = calendar.date(byAdding: .day, value: -(Self.historyDays - 1), to: Date()) ?? Date()
-        return calendar.startOfDay(for: earliest)
+    /// Start of the earliest week in the window ending in the week containing `now`.
+    static func historyStartDate(now: Date, calendar: Calendar) -> Date {
+        let earliest = calendar.date(byAdding: .weekOfYear, value: -(historyWeeks - 1), to: now) ?? now
+        return calendar.dateInterval(of: .weekOfYear, for: earliest)?.start ?? earliest
     }
 
     var isHealthKitAvailable: Bool {
@@ -325,8 +309,10 @@ final class HealthKitManager {
             return ResolvedWorkout(startDate: cached.startDate, zoneMinutes: aggregate, hourlyZoneMinutes: hourly)
         }
 
-        weeklyHistory = recomputeWeeklyHistory(from: resolved)
-        dailyHistory = recomputeDailyHistory(from: resolved)
+        let now = Date()
+        let start = historyStartDate
+        weeklyHistory = Self.weeklyHistory(from: resolved, start: start, now: now, calendar: .zoneScope)
+        dailyHistory = Self.dailyHistory(from: resolved, start: start, now: now, calendar: .zoneScope)
         let averages = recomputeAverages(from: resolved)
         weekdayAverages = averages.weekday
         hourlyAveragesByWeekday = averages.hourly
@@ -348,69 +334,6 @@ final class HealthKitManager {
                 continuation.resume(returning: (samples as? [HKWorkout]) ?? [])
             }
             healthStore.execute(query)
-        }
-    }
-
-    /// Buckets cached workouts into contiguous calendar weeks across the history window,
-    /// including empty weeks so the timeline has no gaps.
-    private func recomputeWeeklyHistory(from resolved: [ResolvedWorkout]) -> [WeeklyZoneData] {
-        let calendar = Calendar.zoneScope
-        let now = Date()
-        let start = historyStartDate
-
-        // Number of week buckets from the history start through the current week.
-        let weekSpan = calendar.dateComponents([.weekOfYear], from: start, to: now).weekOfYear ?? 0
-        let weekStarts: [Date] = (0...max(0, weekSpan)).compactMap {
-            calendar.date(byAdding: .weekOfYear, value: $0, to: start)
-        }
-
-        var buckets: [Date: ZoneMinutes] = Dictionary(uniqueKeysWithValues: weekStarts.map { ($0, ZoneMinutes()) })
-        var dayBuckets: [Date: ZoneMinutes] = [:]
-        for entry in resolved {
-            if let weekStart = calendar.dateInterval(of: .weekOfYear, for: entry.startDate)?.start,
-               buckets[weekStart] != nil {
-                buckets[weekStart]? += entry.zoneMinutes
-            }
-            dayBuckets[calendar.startOfDay(for: entry.startDate), default: ZoneMinutes()] += entry.zoneMinutes
-        }
-
-        return weekStarts.map { weekStart in
-            let days = (0..<7).compactMap { offset -> DailyZoneData? in
-                guard let dayStart = calendar.date(byAdding: .day, value: offset, to: weekStart) else { return nil }
-                return DailyZoneData(dayStart: dayStart, zoneMinutes: dayBuckets[dayStart] ?? ZoneMinutes())
-            }
-            return WeeklyZoneData(weekStart: weekStart, zoneMinutes: buckets[weekStart] ?? ZoneMinutes(), days: days)
-        }
-    }
-
-    /// Buckets cached workouts into contiguous calendar days across the daily window,
-    /// including empty days so the timeline has no gaps.
-    private func recomputeDailyHistory(from resolved: [ResolvedWorkout]) -> [DailyZoneData] {
-        let calendar = Calendar.current
-        let start = dailyHistoryStartDate
-
-        let dayStarts: [Date] = (0..<Self.historyDays).compactMap {
-            calendar.date(byAdding: .day, value: $0, to: start)
-        }
-
-        var buckets: [Date: ZoneMinutes] = Dictionary(uniqueKeysWithValues: dayStarts.map { ($0, ZoneMinutes()) })
-        var hourBuckets: [Date: ZoneMinutes] = [:]
-        for entry in resolved {
-            let dayStart = calendar.startOfDay(for: entry.startDate)
-            if buckets[dayStart] != nil {
-                buckets[dayStart]? += entry.zoneMinutes
-            }
-            for (hourStart, minutes) in entry.hourlyZoneMinutes {
-                hourBuckets[hourStart, default: ZoneMinutes()] += minutes
-            }
-        }
-
-        return dayStarts.map { dayStart in
-            let hours = (0..<24).compactMap { hour -> HourlyZoneData? in
-                guard let hourStart = calendar.date(byAdding: .hour, value: hour, to: dayStart) else { return nil }
-                return HourlyZoneData(hourStart: hourStart, zoneMinutes: hourBuckets[hourStart] ?? ZoneMinutes())
-            }
-            return DailyZoneData(dayStart: dayStart, zoneMinutes: buckets[dayStart] ?? ZoneMinutes(), hours: hours)
         }
     }
 

@@ -16,13 +16,15 @@ the git history (March to December 2026).
 - Day and Week modes: swipeable carousels of dated cards, with a 24-hour chart on day cards
   and a 7-day chart on week cards. Weeks start on Monday. Cards share one chart scale and
   show an average "high water mark" background.
-- Trends mode: a stacked-bar chart with one bar per day over 90 days, or one bar per week
-  over a year.
+- Trends mode: a stacked-bar chart over the past year, with one bar per day or one bar per
+  week.
 - Per-zone filter to show or hide zones; at least one zone always stays visible.
 - About sheet with a health disclaimer that states the max and resting heart-rate fallbacks.
 - Workout cache kept between launches, so a cold launch skips the full HealthKit backfill.
 - Privacy manifest, export-compliance declaration and a privacy policy.
 - iPhone and iPad support, iOS 26.0 or later.
+- Day mode and daily Trends go back a year, as Week mode does (previously 90 days). The Day
+  carousel starts on the Monday of your first week with workouts.
 - On iPad, the Day · Week · Trends picker sits in the navigation bar and the Trends
   Daily · Weekly control in the toolbar. Narrow iPad windows keep the iPhone layout.
 - A first-run screen for when there are no heart-rate workouts at all. Health access can't be
