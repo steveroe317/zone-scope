@@ -84,4 +84,33 @@ struct DaySelectionTests {
         selected.updateBounds(TestCalendar.date(2026, 1, 5)...TestCalendar.date(2026, 12, 1))
         #expect(selected.day == TestCalendar.date(2026, 12, 1))
     }
+
+    @Test func selectingAWeekKeepsTheWeekday() {
+        var selected = selection(TestCalendar.date(2026, 11, 19)) // Thursday
+        selected.selectWeek(startingOn: TestCalendar.date(2026, 10, 5))
+        #expect(selected.day == TestCalendar.date(2026, 10, 8))
+    }
+
+    @Test func selectingAWeekAcrossSpringDSTMovesOneWeek() {
+        // US DST starts Sunday, Mar 8, 2026: Monday Mar 2 to Monday Mar 9 is 6 days 23 h.
+        var selected = selection(TestCalendar.date(2026, 3, 4)) // Wednesday
+        selected.selectWeek(startingOn: TestCalendar.date(2026, 3, 9))
+        #expect(selected.day == TestCalendar.date(2026, 3, 11))
+        selected.selectWeek(startingOn: TestCalendar.date(2026, 3, 2))
+        #expect(selected.day == TestCalendar.date(2026, 3, 4))
+    }
+
+    @Test func selectingTheCurrentWeekClampsToToday() {
+        var selected = selection(TestCalendar.date(2026, 11, 27)) // a Friday
+        selected.selectWeek(startingOn: TestCalendar.date(2026, 12, 7))
+        #expect(selected.day == TestCalendar.date(2026, 12, 9))
+    }
+
+    @Test func canSelectOnlyDaysWithCards() {
+        let selected = selection(TestCalendar.date(2026, 6, 10))
+        #expect(selected.canSelect(TestCalendar.date(2026, 12, 9, hour: 20)))
+        #expect(selected.canSelect(TestCalendar.date(2026, 1, 5)))
+        #expect(!selected.canSelect(TestCalendar.date(2026, 12, 10)))
+        #expect(!selected.canSelect(TestCalendar.date(2026, 1, 4)))
+    }
 }

@@ -84,4 +84,15 @@ struct HistorySeriesTests {
     @Test func trimOfAnEmptySeriesIsEmpty() {
         #expect([DailyZoneData]().trimmedToFirstData(alignedTo: .weekOfYear, calendar: calendar).isEmpty)
     }
+
+    @Test func periodContainingFindsTheBarATapLandsOn() throws {
+        let start = TestCalendar.date(2026, 11, 30) // Monday
+        let days = HealthKitManager.dailyHistory(from: [], start: start, now: now, calendar: calendar)
+        // A tap's x-value lands somewhere inside the bar's day.
+        let tap = TestCalendar.date(2026, 12, 2, hour: 17)
+        let day = try #require(days.period(containing: tap, component: .day, calendar: calendar))
+        #expect(day.date == TestCalendar.date(2026, 12, 2))
+        // Outside the series (after today): no bar.
+        #expect(days.period(containing: TestCalendar.date(2026, 12, 12), component: .day, calendar: calendar) == nil)
+    }
 }

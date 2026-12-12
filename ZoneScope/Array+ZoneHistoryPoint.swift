@@ -28,4 +28,15 @@ extension Array where Element: ZoneHistoryPoint {
         }
         return self[Swift.min(alignedStart, firstData)...]
     }
+
+    /// The period whose `component` interval contains `date`, e.g. the day bar a tap
+    /// at that x-position landed on. `nil` if no period in the series contains it.
+    func period(
+        containing date: Date,
+        component: Calendar.Component,
+        calendar: Calendar = .zoneScope
+    ) -> Element? {
+        guard let start = calendar.dateInterval(of: component, for: date)?.start else { return nil }
+        return first { $0.date == start }
+    }
 }

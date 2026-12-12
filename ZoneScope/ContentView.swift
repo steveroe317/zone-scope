@@ -11,6 +11,11 @@ struct ContentView: View {
     @State private var healthKit = HealthKitManager()
     @State private var selectedMode: DisplayMode = .week
     @State private var showingAbout = false
+    /// The day shared by the Day and Week carousels, so tapping a day in a week card,
+    /// swiping either carousel, or switching modes keeps the user's place. Read through
+    /// `daySelection`, which clamps it to the days that have cards. `nil` means "today"
+    /// and follows the date, so an app left open overnight still opens on today.
+    @State private var selectedDay: Date?
     @AppStorage("zoneVisibility") private var zoneVisibility = ZoneVisibility.all
     @AppStorage("trendGranularity") private var trendGranularity = TrendGranularity.weekly
     @Environment(\.scenePhase) private var scenePhase
@@ -58,6 +63,45 @@ struct ContentView: View {
     private var isShowingTrends: Bool {
         selectedMode == .history && healthKit.accessPhase == .ready && isDataReady
             && healthKit.hasWorkoutData
+    }
+
+    /// The shared day, clamped to the current data. `nil` until there is a daily series.
+    private var daySelection: DaySelection? {
+        DaySelection.bounds(for: healthKit.dailyHistory).map { DaySelection(day: selectedDay ?? .now, bounds: $0) }
+    }
+
+    private func updateDaySelection(_ change: (inout DaySelection) -> Void) {
+        guard var selection = daySelection else { return }
+        change(&selection)
+        selectedDay = selection.day == selection.bounds.upperBound ? nil : selection.day
+    }
+
+    /// The Day carousel's position: the selected day.
+    private var dayCarouselSelection: Binding<Date?> {
+        Binding(
+            get: { daySelection?.day },
+            set: { day in
+                if let day { updateDaySelection { $0.select(day) } }
+            }
+        )
+    }
+
+    /// The Week carousel's position: the selected day's week. Swiping to another week
+    /// selects the same weekday there.
+    private var weekCarouselSelection: Binding<Date?> {
+        Binding(
+            get: { daySelection?.weekStart },
+            set: { weekStart in
+                if let weekStart { updateDaySelection { $0.selectWeek(startingOn: weekStart) } }
+            }
+        )
+    }
+
+    /// A tap on a day in a week card's chart: open that day in Day mode.
+    private func showDay(_ day: Date) {
+        guard daySelection?.canSelect(day) == true else { return }
+        updateDaySelection { $0.select(day) }
+        selectedMode = .day
     }
 
     private func visibilityBinding(for number: Int) -> Binding<Bool> {
@@ -112,7 +156,8 @@ struct ContentView: View {
                                         component: .day,
                                         maxHeartRate: healthKit.maxHeartRate,
                                         restingHeartRate: healthKit.restingHeartRate,
-                                        visibleZones: visibleZones
+                                        visibleZones: visibleZones,
+                                        selection: dayCarouselSelection
                                     ) { day in
                                         ZoneBarChart(
                                             points: day.hours,
@@ -130,14 +175,16 @@ struct ContentView: View {
                                         component: .weekOfYear,
                                         maxHeartRate: healthKit.maxHeartRate,
                                         restingHeartRate: healthKit.restingHeartRate,
-                                        visibleZones: visibleZones
+                                        visibleZones: visibleZones,
+                                        selection: weekCarouselSelection
                                     ) { week in
                                         ZoneBarChart(
                                             points: week.days,
                                             visibleZones: visibleZones,
                                             component: .day,
                                             averages: healthKit.weekdayAverages,
-                                            upperBound: weeklyChartUpperBound
+                                            upperBound: weeklyChartUpperBound,
+                                            onSelect: showDay
                                         )
                                     }
                                 }

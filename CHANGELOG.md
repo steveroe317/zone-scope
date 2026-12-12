@@ -23,6 +23,9 @@ the git history (March to December 2026).
 - Workout cache kept between launches, so a cold launch skips the full HealthKit backfill.
 - Privacy manifest, export-compliance declaration and a privacy policy.
 - iPhone and iPad support, iOS 26.0 or later.
+- Tap a day in a week card's chart (or use the VoiceOver action) to open that day in Day
+  mode. Day and Week mode share one selected day: switching modes or swiping keeps your
+  place, and swiping weeks keeps the weekday.
 - Day mode and daily Trends go back a year, as Week mode does (previously 90 days). The Day
   carousel starts on the Monday of your first week with workouts.
 - On iPad, the Day · Week · Trends picker sits in the navigation bar and the Trends

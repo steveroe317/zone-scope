@@ -24,6 +24,10 @@ struct ZoneBarChart<Point: ZoneHistoryPoint>: View {
     /// The y-axis maximum, supplied by the caller so every card in a carousel shares one
     /// scale rather than each chart auto-scaling to its own bars. See `ZoneChartScale`.
     let upperBound: Double
+    /// Called with a bar's date when the user taps it (or picks it with a VoiceOver
+    /// action). `nil` leaves the chart non-interactive. Bars after `now` (future days in
+    /// the current week) are never offered.
+    var onSelect: ((Date) -> Void)?
 
     /// Label every Nth bar: all days for a week, every 6th hour for a day (12A/6A/12P/6P).
     private var labelStride: Int {
@@ -56,6 +60,21 @@ struct ZoneBarChart<Point: ZoneHistoryPoint>: View {
     private func showsLabel(for date: Date) -> Bool {
         let index = barIndex(for: date)
         return index >= 0 && index % labelStride == 0
+    }
+
+    /// Bars that can be selected: those that have started, and none when the chart
+    /// isn't interactive.
+    private var selectablePoints: [Point] {
+        guard onSelect != nil else { return [] }
+        let now = Date()
+        return points.filter { $0.date <= now }
+    }
+
+    private func select(at date: Date) {
+        guard let onSelect,
+              let point = points.period(containing: date, component: component),
+              point.date <= Date() else { return }
+        onSelect(point.date)
     }
 
     var body: some View {
@@ -102,6 +121,23 @@ struct ZoneBarChart<Point: ZoneHistoryPoint>: View {
             }
         }
         .environment(\.calendar, .zoneScope)
+        // A tap, not drag selection, so it can't fight the carousel's horizontal page
+        // swipe. It needs the tap location, hence the spatial gesture, not a Button.
+        // Both are inert when `onSelect` is nil.
+        .chartGesture { proxy in
+            SpatialTapGesture().onEnded { value in
+                if let date: Date = proxy.value(atX: value.location.x) {
+                    select(at: date)
+                }
+            }
+        }
+        .accessibilityActions {
+            ForEach(selectablePoints) { point in
+                Button("Show \(point.date.formatted(.dateTime.weekday(.wide).month().day()))") {
+                    onSelect?(point.date)
+                }
+            }
+        }
     }
 }
 

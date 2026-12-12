@@ -34,6 +34,21 @@ struct DaySelection: Equatable {
         day = calendar.startOfDay(for: date).clamped(to: bounds)
     }
 
+    /// Whether the day containing `date` can be selected: it has a card and isn't in the
+    /// future.
+    func canSelect(_ date: Date) -> Bool {
+        bounds.contains(calendar.startOfDay(for: date))
+    }
+
+    /// Selects the same weekday in the week starting `weekStart` (clamped like
+    /// `moveWeek(by:)`), e.g. when the user swipes the Week carousel.
+    mutating func selectWeek(startingOn weekStart: Date) {
+        // Count calendar days, not elapsed time: across a spring DST change, Monday to
+        // Monday is 6 days 23 hours, which `.weekOfYear` would round down to zero.
+        let days = calendar.dateComponents([.day], from: self.weekStart, to: weekStart).day ?? 0
+        moveWeek(by: Int((Double(days) / 7).rounded()))
+    }
+
     /// Moves by whole weeks, keeping the weekday unless that would leave `bounds` (e.g.
     /// a day after today in the current week), in which case the nearest bound is used.
     mutating func moveWeek(by weeks: Int) {

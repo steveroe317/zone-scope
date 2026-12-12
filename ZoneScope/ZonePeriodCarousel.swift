@@ -25,6 +25,12 @@ struct ZonePeriodCarousel<Point: ZoneHistoryPoint, Detail: View>: View {
     /// An optional secondary view for each card (e.g. the week's day chart); `EmptyView`
     /// for the Day carousel.
     private let detail: (Point) -> Detail
+    /// The period on screen, by its start date. The carousel opens on it and writes back
+    /// as the user swipes; setting it from outside pages there. `nil` (or an unbound
+    /// carousel) opens on the current period.
+    private let selection: Binding<Date?>?
+
+    @State private var scrollPosition: ScrollPosition
 
     init(
         points: [Point],
@@ -32,6 +38,7 @@ struct ZonePeriodCarousel<Point: ZoneHistoryPoint, Detail: View>: View {
         maxHeartRate: Double,
         restingHeartRate: Double,
         visibleZones: [Zone],
+        selection: Binding<Date?>? = nil,
         @ViewBuilder detail: @escaping (Point) -> Detail
     ) {
         self.points = points
@@ -39,7 +46,15 @@ struct ZonePeriodCarousel<Point: ZoneHistoryPoint, Detail: View>: View {
         self.maxHeartRate = maxHeartRate
         self.restingHeartRate = restingHeartRate
         self.visibleZones = visibleZones
+        self.selection = selection
         self.detail = detail
+        // Set before the first layout, so the carousel opens on the selection without a
+        // visible jump from the trailing anchor.
+        if let initial = selection?.wrappedValue {
+            _scrollPosition = State(initialValue: ScrollPosition(id: initial))
+        } else {
+            _scrollPosition = State(initialValue: ScrollPosition(idType: Date.self))
+        }
     }
 
     /// The cards to show: from the first period with data (or the current period if
@@ -64,7 +79,7 @@ struct ZonePeriodCarousel<Point: ZoneHistoryPoint, Detail: View>: View {
                         detail: detail
                     )
                     .containerRelativeFrame(.horizontal)
-                    .id(point.id)
+                    .id(point.date)
                 }
             }
             .scrollTargetLayout()
@@ -72,6 +87,19 @@ struct ZonePeriodCarousel<Point: ZoneHistoryPoint, Detail: View>: View {
         .scrollTargetBehavior(.viewAligned)
         .scrollIndicators(.hidden)
         .defaultScrollAnchor(.trailing)
+        .scrollPosition($scrollPosition)
+        .onChange(of: scrollPosition.viewID(type: Date.self)) { _, shown in
+            // The user swiped to a new card.
+            if let shown, shown != selection?.wrappedValue {
+                selection?.wrappedValue = shown
+            }
+        }
+        .onChange(of: selection?.wrappedValue) { _, selected in
+            // Selected from outside (e.g. a tap in the week chart): page there.
+            if let selected, selected != scrollPosition.viewID(type: Date.self) {
+                scrollPosition.scrollTo(id: selected)
+            }
+        }
     }
 }
 
@@ -83,7 +111,8 @@ extension ZonePeriodCarousel where Detail == EmptyView {
         component: Calendar.Component,
         maxHeartRate: Double,
         restingHeartRate: Double,
-        visibleZones: [Zone]
+        visibleZones: [Zone],
+        selection: Binding<Date?>? = nil
     ) {
         self.init(
             points: points,
@@ -91,6 +120,7 @@ extension ZonePeriodCarousel where Detail == EmptyView {
             maxHeartRate: maxHeartRate,
             restingHeartRate: restingHeartRate,
             visibleZones: visibleZones,
+            selection: selection,
             detail: { _ in EmptyView() }
         )
     }

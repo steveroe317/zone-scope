@@ -162,11 +162,12 @@ resolved workouts into the period series:
   (`date` + `zoneMinutes`) that `WeeklyZoneData`, `DailyZoneData`, and `HourlyZoneData`
   conform to, so one generic chart and one generic carousel render any series.
 - **`DaySelection`** (`DaySelection.swift`) — the one selected day shared by the Day
-  and Week views (wired into the UI in later phases of `docs/plans/ipad-layout.md`).
-  Always a day start clamped to `bounds`: from the first day with a card through
-  today. `moveWeek(by:)` keeps the weekday, clamping into the current or first week;
-  `moveDay(by:)` crosses week boundaries; `weekStart` derives the week.
-  `bounds(for:)` computes the range from the daily series.
+  and Week carousels. Always a day start clamped to `bounds`: from the first day with
+  a card through today. `moveWeek(by:)` and `selectWeek(startingOn:)` keep the
+  weekday, clamping into the current or first week (week differences are counted in
+  calendar days, so a spring DST week still counts as one); `moveDay(by:)` crosses
+  week boundaries; `weekStart` derives the week; `canSelect(_:)` rejects future days
+  and days without cards. `bounds(for:)` computes the range from the daily series.
 - **`DisplayMode`** (`DisplayMode.swift`) — the picker's selection (`.day`,
   `.week`, `.history`, labeled "Trends").
 - **`ZoneLayout`** (`ZoneLayout.swift`) — `.compact` or `.regular`, built from both
@@ -214,12 +215,17 @@ project's style guidelines):
   `@AppStorage("zoneVisibility")` preference, derives the visible `[Zone]` list
   passed to the chart views, and exposes the per-zone toggles (plus a "Show All
   Zones" reset) through a trailing toolbar `Menu` (shown only when
-  `accessPhase == .ready`). Also owns the persisted
+  `accessPhase == .ready`). Owns the shared selected day as `@State selectedDay:
+  Date?` (`nil` means today and follows the date, so an app left open overnight still
+  opens on today), read through a `DaySelection` clamped to the current data. The Day
+  carousel binds to the day and the Week carousel to its week, so swiping either moves
+  the other's position, and tapping a day in a week card's chart (`showDay`) selects it
+  and switches to Day mode. Also owns the persisted
   `@AppStorage("trendGranularity")` preference and renders its **Daily · Weekly**
   segmented control (`TrendGranularityPicker`) — shown only while the Trends charts
   are on screen (`isShowingTrends`) — in a bottom `safeAreaInset` in the compact
-  layout, or in the toolbar beside the Zones menu in the regular layout. A leading `info.circle` toolbar
-  button — shown always, independent of `accessPhase` — presents the `AboutView`
+  layout, or in the toolbar beside the Zones menu in the regular layout. A leading
+  `info.circle` toolbar button — shown always, independent of `accessPhase` — presents the `AboutView`
   sheet.
 - **`AuthPromptView`** — pure presentational empty state; takes an `action`
   closure invoked when the user taps "Grant Access."
@@ -242,7 +248,10 @@ project's style guidelines):
   (or the current period if there is no data at all), so you never swipe through
   empty history before your first workout. The Day carousel aligns that start back to
   the Monday of the first week with data, so every day in the first week card's chart
-  has a day card. The `containerRelativeFrame` count is the seam
+  has a day card. An optional `selection: Binding<Date?>` drives a `ScrollPosition`
+  (cards are identified by their start date): the carousel opens on it, writes back
+  as the user swipes, and pages there when it is set from outside. Unbound, it opens
+  on the current period. The `containerRelativeFrame` count is the seam
   for a future iPad multi-card layout.
 - **`ZonePeriodCard`** — one carousel page, generic over `ZoneHistoryPoint` and an
   optional secondary-view `Detail`: a dated header (relative "Today"/"This Week"/
@@ -275,7 +284,11 @@ project's style guidelines):
   labels centered on their bars (per-bar mark + `AxisValueLabel(centered:)`, thinned by
   a `barIndex % labelStride` gate). Empty/future points render as zero-height bars.
   Not scrollable — it shows every point at once, which also avoids conflicting with the
-  carousel's horizontal page-swipe. Behind each bar it draws that slot's 12-week average
+  carousel's horizontal page-swipe. An optional `onSelect` makes the bars tappable: a
+  `SpatialTapGesture` through `chartGesture` (a tap, not drag selection, so it doesn't
+  compete with the page swipe) is snapped to its bar with `period(containing:)`, and
+  each started bar also gets a VoiceOver action ("Show Monday, December 7"). Future
+  bars are never offered. The week card passes it to open the tapped day. Behind each bar it draws that slot's 12-week average
   (`averages`, parallel to `points`) as a faint "high water mark" reference, stacked per
   zone in `zone.color.opacity(0.15)` — the same track treatment as `ZoneRowView`. The
   background uses explicit `yStart`/`yEnd` cumulative ranges so it stays out of the
