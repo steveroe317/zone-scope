@@ -41,12 +41,12 @@ struct AboutView: View {
                     AboutFeatureRow(
                         systemImage: "chart.bar",
                         title: "Day & Week",
-                        detail: "Your zone breakdown as a bar chart for the last day or week."
+                        detail: "Your zones for any day or week of the past year. Tap a day in a week's chart to see it; on iPad, Overview shows both."
                     )
                     AboutFeatureRow(
                         systemImage: "calendar",
                         title: "Trends",
-                        detail: "Zone trends as stacked bars over time — switch between daily or weekly bars for the past year."
+                        detail: "Stacked zone bars over the past year, daily or weekly. Tap a bar for its zone breakdown."
                     )
                     AboutFeatureRow(
                         systemImage: "slider.horizontal.3",

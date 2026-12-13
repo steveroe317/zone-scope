@@ -1,5 +1,8 @@
 # Use the larger iPad screen
 
+**Status: done** (2026-12-12). Phases 1–7 are committed. Items under "Open /
+deferred" remain ideas for later.
+
 ## Goal
 
 On iPad, ZoneScope is the iPhone layout scaled up. Each Day or Week card fills the
@@ -261,7 +264,8 @@ Each phase builds, passes the tests and lint, and can be committed on its own.
    `ContentView`, which is at SwiftLint's type-length limit.)* `PeriodTitle` extraction, tap selection, the inspector
    (regular) and the annotation (compact). Tests: `PeriodTitle` for today, yesterday,
    this week, last week, older dates and a week that spans a year boundary.
-7. **Docs and release prep.** Update `docs/architecture.md` (Overview, `DaySelection`,
+7. **Docs and release prep.** *(Done 2026-12-12. Candidate 13" iPad screenshots were
+   made in the Simulator with the sample data; see `docs/app-store-readiness.md`.)* Update `docs/architecture.md` (Overview, `DaySelection`,
    `ZoneLayout`, the 52-week daily series, Trends selection; replace the "seam for a
    future iPad multi-card layout" note), the CHANGELOG `[Unreleased]` section, and the
    About sheet's feature list. Retake the iPad App Store screenshots, and note them in

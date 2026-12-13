@@ -33,7 +33,8 @@ struct ZoneBarChart<Point: ZoneHistoryPoint>: View {
     /// chart, marks nothing.
     var highlighted: Date?
 
-    /// Label every Nth bar: all days for a week, every 6th hour for a day (12A/6A/12P/6P).
+    /// Label every Nth bar: all days for a week, every 6th hour for a day (12 AM, 6 AM,
+    /// 12 PM, 6 PM).
     private var labelStride: Int {
         component == .hour ? 6 : 1
     }
@@ -131,10 +132,15 @@ struct ZoneBarChart<Point: ZoneHistoryPoint>: View {
         .chartXAxis {
             AxisMarks(values: .stride(by: component)) { value in
                 if let date = value.as(Date.self), showsLabel(for: date) {
-                    AxisValueLabel(centered: true) {
-                        if component == .hour {
+                    if component == .hour {
+                        // Starts at the hour's leading edge rather than centering on a
+                        // one-hour bar, which is narrower than "12 AM": centered, the
+                        // first label overhung the chart's edge and was truncated.
+                        AxisValueLabel(anchor: .topLeading) {
                             Text(date, format: .dateTime.hour())
-                        } else {
+                        }
+                    } else {
+                        AxisValueLabel(centered: true) {
                             Text(date, format: .dateTime.weekday(.narrow))
                         }
                     }

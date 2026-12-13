@@ -9,7 +9,7 @@ import SwiftUI
 
 /// One page of the Day/Week carousel: a dated header over that period's zone
 /// breakdown, or a rest / no-data state. Generic over the period type so the day
-/// and week carousels share it, and split out so an iPad layout can reuse it later.
+/// and week carousels share it, on iPhone and in the iPad Overview.
 struct ZonePeriodCard<Point: ZoneHistoryPoint, Detail: View>: View {
     let point: Point
     /// The calendar unit this card covers — `.day` or `.weekOfYear`.

@@ -117,6 +117,11 @@ Things App Review could reasonably reject or question.
       an Apple Watch can't pair with an iPad, so its heart-rate workouts only arrive by iCloud
       sync from an iPhone. Check the empty state and the layout on a
       real iPad before submitting.
+      *Update 2026-12-12: the iPad layout is no longer the iPhone one scaled up. It has an
+      Overview (the week and a selected day together), more Trends bars on wide screens,
+      and a Trends inspector (`docs/plans/ipad-layout.md`). These were checked on the
+      developer's iPad with real data. The empty state and the access-denied path on iPad
+      are still to check.*
 - [ ] **HealthKit errors are discarded.** The completion handlers at `HealthKitManager.swift:193`,
       `:347` and `:466` ignore their error (`{ _, samples, _ in }`). A failed read looks exactly
       like "no exercise", which makes the empty-state problem above worse.
@@ -149,7 +154,7 @@ Things App Review could reasonably reject or question.
 
 | Item | Status | Note |
 |---|---|---|
-| Screenshots (each required size) | ❌ | 6.9" iPhone and 13" iPad, real devices with real data |
+| Screenshots (each required size) | ❌ | 6.9" iPhone and 13" iPad. *Update 2026-12-12: candidate 13" iPad screenshots (Overview, weekly Trends with the inspector, daily Trends; 2064 × 2752, no alpha) were made in the iPad Pro 13" Simulator from the Debug sample data (`-ZoneScopeSampleData`, see `CLAUDE.md`), with the status bar at 9:41. They show made-up workouts, which is fine for screenshots as long as they show the real app. Retake them after any visible change. The 6.9" iPhone screenshot is still to do.* |
 | Description and keywords | ❌ | Not drafted in the repo. `README.md` "Features" and `CHANGELOG.md` are good starting points |
 | Privacy policy URL | ✅ | https://www.roedesigns.com/zone-scope/privacy-policy, live and entered in App Store Connect (recorded 2026-12-10) |
 | Support URL | ✅ | https://www.roedesigns.com/zone-scope/support (also at https://sites.google.com/view/www-roedesigns-com/zone-scope/support), live and loads signed out (checked 2026-12-11). Source text in `docs/support.md`; contact `support@roedesigns.com`. Still to be entered in App Store Connect |
