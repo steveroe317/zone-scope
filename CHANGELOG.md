@@ -30,6 +30,9 @@ the git history (March to December 2026).
 - Tap a day in a week card's chart (or use the VoiceOver action) to open that day in Day
   mode. Day and Week mode share one selected day: switching modes or swiping keeps your
   place, and swiping weeks keeps the weekday.
+- Day and Week cards keep their title and previous/next buttons still while you swipe;
+  only the card's contents slide. Fast flicks no longer make the title and buttons
+  strobe.
 - Day mode and daily Trends go back a year, as Week mode does (previously 90 days). The Day
   carousel starts on the Monday of your first week with workouts.
 - iPad Overview: the week and a selected day of that week side by side (landscape) or

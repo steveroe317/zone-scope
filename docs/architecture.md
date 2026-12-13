@@ -36,7 +36,8 @@ ZoneScope/
 │   ├── AboutView.swift            # About sheet (intro, features, privacy, version)
 │   ├── AboutFeatureRow.swift      # One capability row in the About sheet
 │   ├── ZonePeriodCarousel.swift   # Day/Week mode: paged carousel of period cards
-│   ├── ZonePeriodCard.swift       # One dated card: header + zone breakdown / rest state
+│   ├── ZonePeriodCard.swift       # One card page: zone breakdown / rest state
+│   ├── ZonePeriodHeader.swift     # The still card title and previous/next buttons
 │   ├── AdaptiveSplitView.swift    # Portrait-stacked / landscape-side-by-side layout
 │   ├── ZoneChartView.swift        # A period's breakdown: four or five zone rows + total
 │   ├── ZoneRowView.swift          # One zone's bar + labels
@@ -264,7 +265,7 @@ project's style guidelines):
   health disclaimer, and the bundle version. Depends on no HealthKit
   data, so it's fully previewable and Simulator-testable.
 - **`ZonePeriodCarousel`** — the Day/Week mode. A horizontally paged carousel
-  (`ScrollView(.horizontal)` + `.scrollTargetBehavior(.paging)` +
+  (`ScrollView(.horizontal)` + `.scrollTargetBehavior(.viewAligned)` +
   `containerRelativeFrame(.horizontal)`) generic over `ZoneHistoryPoint`, fed the
   day or week series and the matching `Calendar.Component`. Opens on the current
   period (`.defaultScrollAnchor(.trailing)`) and swipes back in time. Trims
@@ -276,8 +277,21 @@ project's style guidelines):
   has a day card. An optional `selection: Binding<Date?>` drives a `ScrollPosition`
   (cards are identified by their start date): the carousel opens on it, writes back
   as the user swipes, and pages there when it is set from outside. Unbound, it opens
-  on the current period. With `showsPagingButtons` (the Overview), each card gets
+  on the current period. With `showsPagingButtons` (the Overview), the header gets
   previous/next actions that page the carousel, disabled at either end.
+
+  **The card stays still; only its contents slide.** The carousel draws the card's
+  background and its `ZonePeriodHeader` (title and previous/next buttons) once, around
+  the scroll view, and each page is just a `ZonePeriodCard` body, so the title and
+  buttons stay in place while the pages slide inside the card. The header describes the
+  shown card (`ArraySlice.shownIndex(viewID:selection:)`: the scroll view's card, else
+  the selection, else the newest) and its title fades when that changes. The reason:
+  when whole cards slid, fast flicks made the bright titles, the thin chevrons and the
+  card edges strobe into a row of copies (a "phantom array" in the eye). This was
+  diagnosed on device on 2026-12-13: an Instruments trace showed a frame for nearly
+  every 120 Hz refresh at about 2 ms of work each, and an on-screen recording showed
+  every frame drawn once and correctly. Apple's apps that page bright text strobe the
+  same way.
 - **`WeekCarousel`** / **`DayCarousel`** — the Week and Day carousels with their card
   charts (seven days against the weekday averages; 24 hours against that weekday's
   hourly averages), so iPhone Day/Week mode and the Overview build them identically.
@@ -288,15 +302,17 @@ project's style guidelines):
   (`selectDayInPlace`) rather than switching modes, and the week chart marks the
   selected day. Its preview loads the sample data at an iPad size.
 - **`ZonePeriodCard`** — one carousel page, generic over `ZoneHistoryPoint` and an
-  optional secondary-view `Detail`: a dated header (`PeriodTitle`: relative
-  "Today"/"This Week"/"Yesterday"/"Last Week", else a date or week range, shared with
-  the Trends inspector and callout) over the body — the summary
+  optional secondary-view `Detail`: the page's body only (the carousel owns the
+  background and header) — the summary
   (`ZoneChartView`) when the period has data, a "Rest Day"/"Rest Week"
   `ContentUnavailableView` for an empty *past* period, or `NoWorkoutDataView` for the
   empty *current* period. In the has-data branch the summary is paired with the
   `detail` view via `AdaptiveSplitView`; a convenience init (`Detail == EmptyView`)
-  gives the Day card the summary alone. An optional `CardPaging` adds previous/next
-  buttons (icon-only, labeled "Previous Week" etc. for VoiceOver) to the header.
+  gives the Day card the summary alone.
+- **`ZonePeriodHeader`** — the carousel's still header: the shown period's title
+  (`PeriodTitle`: relative "Today"/"This Week"/"Yesterday"/"Last Week", else a date or
+  week range, shared with the Trends inspector and callout) and, with a `CardPaging`,
+  previous/next buttons (icon-only, labeled "Previous Week" etc. for VoiceOver).
 - **`AdaptiveSplitView`** — a small reusable layout that places two views at roughly
   equal size, stacking them vertically when its space is taller than wide (portrait)
   and horizontally when wider than tall (landscape), chosen by measured aspect ratio

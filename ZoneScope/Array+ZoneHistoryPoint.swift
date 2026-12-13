@@ -40,3 +40,15 @@ extension Array where Element: ZoneHistoryPoint {
         return first { $0.date == start }
     }
 }
+
+extension ArraySlice where Element: ZoneHistoryPoint {
+    /// The index of the card a carousel shows: the scroll view's current card
+    /// (`viewID`), else the selected period, else the newest card. `nil` only when
+    /// there are no cards.
+    func shownIndex(viewID: Date?, selection: Date?) -> Index? {
+        for date in [viewID, selection].compactMap({ $0 }) {
+            if let index = firstIndex(where: { $0.date == date }) { return index }
+        }
+        return isEmpty ? nil : endIndex - 1
+    }
+}

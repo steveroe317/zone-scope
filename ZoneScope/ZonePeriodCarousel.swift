@@ -11,6 +11,10 @@ import SwiftUI
 /// so the user can swipe back through previous periods. Generic over the period
 /// type and driven by the shared history series, so the Day and Week modes reuse it.
 ///
+/// The card itself stays still: its background, title and previous/next buttons
+/// (`ZonePeriodHeader`) don't move, and only the pages' contents slide inside it. Fast
+/// flicks of bright titles and chevrons otherwise strobe (see `ZonePeriodHeader`).
+///
 /// The visible range starts at the first period that has data (or the current period
 /// if none), trimming leading empty periods; the Day carousel moves that start back to
 /// the Monday of its week. The carousel opens on the current period and swipes back
@@ -84,29 +88,51 @@ struct ZonePeriodCarousel<Point: ZoneHistoryPoint, Detail: View>: View {
     var body: some View {
         let currentID = points.last?.id
         let cards = cards
-        ScrollView(.horizontal) {
-            LazyHStack(spacing: 0) {
-                ForEach(cards.enumerated(), id: \.element.id) { offset, point in
-                    ZonePeriodCard(
-                        point: point,
-                        component: component,
-                        isCurrent: point.id == currentID,
-                        maxHeartRate: maxHeartRate,
-                        restingHeartRate: restingHeartRate,
-                        visibleZones: visibleZones,
-                        paging: paging(at: cards.startIndex + offset, in: cards),
-                        detail: detail
-                    )
-                    .containerRelativeFrame(.horizontal)
-                    .id(point.date)
-                }
+        let shownIndex = cards.shownIndex(
+            viewID: scrollPosition.viewID(type: Date.self),
+            selection: selection?.wrappedValue
+        )
+        VStack(alignment: .leading, spacing: 12) {
+            if let shownIndex {
+                ZonePeriodHeader(
+                    title: PeriodTitle.string(for: cards[shownIndex].date, component: component),
+                    component: component,
+                    paging: paging(at: shownIndex, in: cards)
+                )
+                .padding([.horizontal, .top])
             }
-            .scrollTargetLayout()
+            ScrollView(.horizontal) {
+                LazyHStack(spacing: 0) {
+                    ForEach(cards) { point in
+                        ZonePeriodCard(
+                            point: point,
+                            component: component,
+                            isCurrent: point.id == currentID,
+                            maxHeartRate: maxHeartRate,
+                            restingHeartRate: restingHeartRate,
+                            visibleZones: visibleZones,
+                            detail: detail
+                        )
+                        // Inset inside the full-width page, so the contents slide out
+                        // at the card's edge rather than inside its padding.
+                        .padding(.horizontal)
+                        .containerRelativeFrame(.horizontal)
+                        .id(point.date)
+                    }
+                }
+                .scrollTargetLayout()
+            }
+            .scrollTargetBehavior(.viewAligned)
+            .scrollIndicators(.hidden)
+            .defaultScrollAnchor(.trailing)
+            .scrollPosition($scrollPosition)
+            .padding(.bottom)
         }
-        .scrollTargetBehavior(.viewAligned)
-        .scrollIndicators(.hidden)
-        .defaultScrollAnchor(.trailing)
-        .scrollPosition($scrollPosition)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(.regularMaterial, in: .rect(cornerRadius: 16))
+        .clipShape(.rect(cornerRadius: 16))
+        .padding(.horizontal)
+        .padding(.bottom)
         .onChange(of: scrollPosition.viewID(type: Date.self)) { _, shown in
             // The user swiped to a new card.
             if let shown, shown != selection?.wrappedValue {
