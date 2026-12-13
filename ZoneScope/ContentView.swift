@@ -32,25 +32,6 @@ struct ContentView: View {
         Zone.all.filter { zoneVisibility.isVisible($0.number) }
     }
 
-    /// One y-axis bound for every week card's chart, so paging the carousel doesn't
-    /// rescale it. Averages are folded in defensively — they sit below the data max in
-    /// practice, but the averaging window and the retained history don't align exactly.
-    private var weeklyChartUpperBound: Double {
-        ZoneChartScale.upperBound(
-            over: healthKit.weeklyHistory.flatMap(\.days).map(\.zoneMinutes) + healthKit.weekdayAverages,
-            visibleZones: visibleZones
-        )
-    }
-
-    /// The same shared bound for every day card's hourly chart.
-    private var dailyChartUpperBound: Double {
-        ZoneChartScale.upperBound(
-            over: healthKit.dailyHistory.flatMap(\.hours).map(\.zoneMinutes)
-                + healthKit.hourlyAveragesByWeekday.flatMap { $0 },
-            visibleZones: visibleZones
-        )
-    }
-
     /// Whether there is anything to render yet. The persisted cache usually satisfies
     /// this immediately, so a launch paints charts instead of a spinner, and background
     /// refreshes update in place rather than covering the screen again.
@@ -121,13 +102,6 @@ struct ContentView: View {
         #endif
     }
 
-    private func visibilityBinding(for number: Int) -> Binding<Bool> {
-        Binding(
-            get: { zoneVisibility.isVisible(number) },
-            set: { zoneVisibility.setVisible(number, $0) }
-        )
-    }
-
     var body: some View {
         NavigationStack {
             VStack(spacing: 16) {
@@ -159,65 +133,18 @@ struct ContentView: View {
                                     Task { await healthKit.fetchAllZoneData() }
                                 }
                             } else {
-                                switch selectedMode.resolved(for: layout) {
-                                case .history:
-                                    TrendsView(
-                                        dailyHistory: healthKit.dailyHistory,
-                                        weeklyHistory: healthKit.weeklyHistory,
-                                        visibleZones: visibleZones,
-                                        granularity: trendGranularity,
-                                        layout: layout,
-                                        maxHeartRate: healthKit.maxHeartRate,
-                                        restingHeartRate: healthKit.restingHeartRate
-                                    )
-                                case .day:
-                                    DayCarousel(
-                                        days: healthKit.dailyHistory,
-                                        maxHeartRate: healthKit.maxHeartRate,
-                                        restingHeartRate: healthKit.restingHeartRate,
-                                        visibleZones: visibleZones,
-                                        hourlyAveragesByWeekday: healthKit.hourlyAveragesByWeekday,
-                                        upperBound: dailyChartUpperBound,
-                                        selection: dayCarouselSelection
-                                    )
-                                case .week where layout == .regular:
-                                    OverviewView {
-                                        WeekCarousel(
-                                            weeks: healthKit.weeklyHistory,
-                                            maxHeartRate: healthKit.maxHeartRate,
-                                            restingHeartRate: healthKit.restingHeartRate,
-                                            visibleZones: visibleZones,
-                                            weekdayAverages: healthKit.weekdayAverages,
-                                            upperBound: weeklyChartUpperBound,
-                                            selection: weekCarouselSelection,
-                                            highlightedDay: daySelection?.day,
-                                            showsPagingButtons: true,
-                                            onSelectDay: selectDayInPlace
-                                        )
-                                    } day: {
-                                        DayCarousel(
-                                            days: healthKit.dailyHistory,
-                                            maxHeartRate: healthKit.maxHeartRate,
-                                            restingHeartRate: healthKit.restingHeartRate,
-                                            visibleZones: visibleZones,
-                                            hourlyAveragesByWeekday: healthKit.hourlyAveragesByWeekday,
-                                            upperBound: dailyChartUpperBound,
-                                            selection: dayCarouselSelection,
-                                            showsPagingButtons: true
-                                        )
-                                    }
-                                case .week:
-                                    WeekCarousel(
-                                        weeks: healthKit.weeklyHistory,
-                                        maxHeartRate: healthKit.maxHeartRate,
-                                        restingHeartRate: healthKit.restingHeartRate,
-                                        visibleZones: visibleZones,
-                                        weekdayAverages: healthKit.weekdayAverages,
-                                        upperBound: weeklyChartUpperBound,
-                                        selection: weekCarouselSelection,
-                                        onSelectDay: showDay
-                                    )
-                                }
+                                ModeContentView(
+                                    healthKit: healthKit,
+                                    mode: selectedMode.resolved(for: layout),
+                                    layout: layout,
+                                    visibleZones: visibleZones,
+                                    trendGranularity: trendGranularity,
+                                    highlightedDay: daySelection?.day,
+                                    dayCarouselSelection: dayCarouselSelection,
+                                    weekCarouselSelection: weekCarouselSelection,
+                                    selectDayInPlace: selectDayInPlace,
+                                    showDay: showDay
+                                )
                             }
                         }
                     }
@@ -261,22 +188,7 @@ struct ContentView: View {
                 }
                 if healthKit.accessPhase == .ready {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Menu {
-                            ForEach(Zone.all) { zone in
-                                Toggle(isOn: visibilityBinding(for: zone.number)) {
-                                    Text("Zone \(zone.number) · \(zone.name)")
-                                }
-                                .disabled(zoneVisibility.isLocked(zone.number))
-                            }
-                            Divider()
-                            Button("Show All Zones", systemImage: "arrow.counterclockwise") {
-                                zoneVisibility = .all
-                            }
-                            .disabled(zoneVisibility.isAllVisible)
-                        } label: {
-                            Label("Zones", systemImage: "slider.horizontal.3")
-                        }
-                        .menuActionDismissBehavior(.disabled)
+                        ZoneFilterMenu(visibility: $zoneVisibility)
                     }
                 }
             }

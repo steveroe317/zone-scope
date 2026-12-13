@@ -31,7 +31,9 @@ two UI preferences (which zones are visible, and the Trends granularity) via `@A
 ZoneScope/
 ├── ZoneScope/                     # App source
 │   ├── ZoneScopeApp.swift         # @main entry point / WindowGroup
-│   ├── ContentView.swift          # Root view: mode picker, state routing, options menu, About
+│   ├── ContentView.swift          # Root view: mode picker, state routing, toolbar, About
+│   ├── ModeContentView.swift      # The chosen mode's screen: Trends, Day, Week or Overview
+│   ├── ZoneFilterMenu.swift       # Toolbar menu that shows or hides zones
 │   ├── AuthPromptView.swift       # Empty-state view prompting HealthKit access
 │   ├── AboutView.swift            # About sheet (intro, features, privacy, version)
 │   ├── AboutFeatureRow.swift      # One capability row in the About sheet
@@ -231,8 +233,12 @@ project's style guidelines):
   Calendar, and reads Overview · Trends. Also owns the
   `@AppStorage("zoneVisibility")` preference, derives the visible `[Zone]` list
   passed to the chart views, and exposes the per-zone toggles (plus a "Show All
-  Zones" reset) through a trailing toolbar `Menu` (shown only when
-  `accessPhase == .ready`). Owns the shared selected day as `@State selectedDay:
+  Zones" reset) through `ZoneFilterMenu` in the trailing toolbar (shown only when
+  `accessPhase == .ready`). Once there is workout data it hands the screen for the
+  chosen mode to `ModeContentView`, passing the resolved mode, the carousel bindings
+  and the day-selection actions; `ModeContentView` also computes the shared week and
+  day chart scales. (`ContentView` keeps the state; the split keeps it under
+  SwiftLint's type-length limit.) Owns the shared selected day as `@State selectedDay:
   Date?` (`nil` means today and follows the date, so an app left open overnight still
   opens on today), read through a `DaySelection` clamped to the current data. The Day
   carousel binds to the day and the Week carousel to its week, so swiping either moves
