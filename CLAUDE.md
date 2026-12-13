@@ -31,7 +31,9 @@ swiftlint --baseline .swiftlint.baseline
 
 HealthKit has no workout or heart-rate data in the Simulator. To check layouts there, launch
 a Debug build with `-ZoneScopeSampleData`, which shows a made-up year of workouts
-(`HealthKitManager+SampleData.swift`). Check anything that depends on real data on a device.
+(`HealthKitManager+SampleData.swift`); add `-ZoneScopeMode Trends` and
+`-trendGranularity Daily` to open a particular screen. Check anything that depends on
+real data on a device.
 
 ## Architecture
 

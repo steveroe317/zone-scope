@@ -9,7 +9,7 @@ import SwiftUI
 
 struct ContentView: View {
     @State private var healthKit = HealthKitManager()
-    @State private var selectedMode: DisplayMode = .week
+    @State private var selectedMode: DisplayMode = .launchMode
     @State private var showingAbout = false
     /// The day shared by the Day and Week carousels, so tapping a day in a week card,
     /// swiping either carousel, or switching modes keeps the user's place. Read through

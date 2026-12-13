@@ -64,6 +64,10 @@ ZoneScope/
 │   ├── ZoneLayout.swift           # Compact (iPhone-style) or regular (iPad) layout
 │   ├── TrendGranularityPicker.swift # Trends Daily · Weekly segmented control
 │   ├── TrendGranularity.swift     # Trends granularity: daily / weekly
+│   ├── TrendWindow.swift          # How many Trends bars fit a chart width
+│   ├── TrendBars.swift            # Placing the Trends window (newest bars, rotation)
+│   ├── TrendScrollAnchor.swift    # Non-observed Trends scroll position
+│   ├── TrendAxisLabels.swift      # Precomputed Trends axis-label decisions
 │   ├── ZoneMinutes.swift          # Per-zone minutes value type (+ summation)
 │   ├── Zone.swift                 # Shared zone metadata (number / name / color)
 │   ├── ZoneVisibility.swift       # Persisted set of visible zones (bitmask)
@@ -328,16 +332,42 @@ project's style guidelines):
   Charts stacked `BarMark` chart, one bar per component (height = total minutes,
   segments colored by the visible zones), horizontally scrollable with the most
   recent bars anchored initially; renders only the visible `[Zone]` list it is
-  given (hidden zones drop their segment and legend entry). A single
-  `visibleBars = 12` constant drives both granularities, so daily and weekly bars
-  render at an identical width (the daily window is 12 days, the weekly ~52-week).
+  given (hidden zones drop their segment and legend entry). The number of bars on
+  screen, `visibleBars`, comes from the measured chart width via
+  `TrendWindow.visibleBars(forWidth:component:)`: one bar per 32 pt slot, at least 12
+  (every iPhone) and at most 28 days or 26 weeks (a full-screen iPad), so a wider
+  screen shows more history rather than wider bars. Both granularities use the same
+  count at a given width, so daily and weekly bars render at an identical width. The
+  visible window spans that many *calendar* bars, so a window across a DST change still
+  covers whole bars.
+
+  **Scrolling performance.** Nothing the chart's body depends on changes while the user
+  scrolls, so Swift Charts scrolls without rebuilding the marks:
+  - The scroll position is bound to a `TrendScrollAnchor`, a plain reference type that
+    is deliberately not observable. Charts writes it every scroll frame for free. (An
+    `@State` binding there invalidated the view and rebuilt about 1,800 marks per frame.)
+  - Axis-label decisions are precomputed once per body in `TrendAxisLabels` (a lookup
+    keyed by bar start), and the chart keeps one `Calendar.zoneScope` instead of
+    computing it in every axis-mark closure. The lookup rounds each mark's date to its
+    bar, which also labels the current week's bar.
+  - Empty zone segments draw no marks. The x-axis domain is therefore set explicitly
+    (`chartXScale`), from the first bar to the end of the last, so a day without a
+    workout yet still has its slot.
+
+  **Window placement.** `TrendBars` places the window in calendar units. On the first
+  measurement the chart opens on the newest bars. When the bar count changes (rotation,
+  resize), `updateWidth` recomputes the start *before* the new width takes effect,
+  keeping the newest bar in view and rounding to the nearest whole bar. `.id` on the
+  bar count (and on the first measurement) recreates the chart, which then reads the
+  anchor. Scrolling is not snapped to bars: Swift Charts' date-based `valueAligned`
+  snapping sometimes opened a window that crossed a DST change one bar early.
   Two-line X-axis labels (bold month over day-of-month) are centered on their bars
   via a per-bar axis mark with `AxisValueLabel(centered:)`, with label density
   thinned by a width-derived stride — so labels stay centered at any width or
   orientation regardless of stride. The month name shows on the first labeled bar
   of each *label period*: weekly uses the calendar month, while daily subdivides
   the month at the 1st/11th/21st so a month label always stays on screen within the
-  12-day window (shifting to the next labeled day if thinning skips an anchor).
+  visible window (shifting to the next labeled day if thinning skips an anchor).
 - **`NoWorkoutDataView`** — shared empty state for an empty *current* period, or a
   Trends granularity with no data, once some workout data exists.
 - **`NoHealthDataView`** — the first-run state, shown instead of every mode when the
@@ -467,6 +497,9 @@ deterministic year of workouts (seeded SplitMix64: morning and evening sessions,
 two rest days a week, volume building over the year, always a session today) as
 `ResolvedWorkout`s and publishes them through the same `publishSeries(from:now:)` as
 real data. The file is wrapped in `#if DEBUG`, so Release builds don't contain it.
+Debug builds also accept `-ZoneScopeMode Day|Week|Trends` to open in a mode, and
+`-trendGranularity Daily|Weekly` (the `@AppStorage` key) to pick the Trends chart, so
+any screen can be captured with `simctl launch` and `simctl io screenshot`.
 
 ### Measuring the fetch (`Signposts.swift`)
 

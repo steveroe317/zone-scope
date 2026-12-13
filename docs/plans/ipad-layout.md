@@ -297,6 +297,10 @@ the current week.
 - **Keyboard shortcuts and menu bar commands** (⌘1/⌘2, ←/→, ⌘R). Not chosen this time.
   They would need `focusedSceneValue` plumbing for the selection and the mode. This is
   the next iPad convention worth adding.
+- **Snapping Trends scrolling to whole bars** (2026-12-12). Tried in phase 5 and
+  removed: Swift Charts' date-based `valueAligned` snapping sometimes opened a window
+  that crossed a DST change one bar early. A reliable version would plot bars by index
+  (0, 1, 2 …) with date labels, so snapping never involves clock time.
 - **Pointer hover** on the chart bars. Easy to add once tap selection exists.
 - **Multiple windows.** These would need `HealthKitManager` to move up to the `App`
   scene so the windows share one fetch.

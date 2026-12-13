@@ -10,20 +10,48 @@ import Charts
 
 /// The trends histogram: stacked zone minutes over time, one bar per `component`
 /// (day or week). Shared by both granularities so their bars are the same width.
+///
+/// Scrolling stays smooth because nothing the chart body depends on changes while
+/// scrolling: the scroll position lives in a non-observed `TrendScrollAnchor`, and the
+/// axis-label decisions are precomputed (`TrendAxisLabels`). The body is rebuilt only
+/// when the data, the zones or the bar count change.
 struct ZoneHistoryChart<Point: ZoneHistoryPoint>: View {
     let points: [Point]
     /// The calendar unit each bar spans — `.day` or `.weekOfYear`.
     let component: Calendar.Component
     let visibleZones: [Zone]
 
-    /// Number of bars shown at once before scrolling is required. Shared across
-    /// granularities so daily and weekly bars render at an identical width.
-    private let visibleBars = 12
+    /// Built once per chart rather than per axis mark: `Calendar.zoneScope` is computed.
+    private let calendar: Calendar
+
+    /// The leading-edge date. Charts writes it as the user scrolls; the chart reads it
+    /// when created, including after a bar-count change (see `updateWidth`).
+    @State private var scroll: TrendScrollAnchor
+
+    @State private var chartWidth: CGFloat = 0
+
+    init(points: [Point], component: Calendar.Component, visibleZones: [Zone]) {
+        self.points = points
+        self.component = component
+        self.visibleZones = visibleZones
+        let calendar = Calendar.zoneScope
+        self.calendar = calendar
+        let start = Self.bounds(of: points).map {
+            TrendBars(component: component, bounds: $0, calendar: calendar)
+                .start(endingAt: $0.upperBound, bars: TrendWindow.minimumBars)
+        }
+        _scroll = State(initialValue: TrendScrollAnchor(start: start ?? Date()))
+    }
+
+    /// Number of bars shown at once before scrolling is required: more on wider
+    /// screens (see `TrendWindow`). The same for both granularities at a given width,
+    /// so daily and weekly bars render at an identical width.
+    private var visibleBars: Int {
+        TrendWindow.visibleBars(forWidth: chartWidth, component: component)
+    }
 
     /// Approximate width a two-line date label ("Mar" / "10") needs to avoid overlap.
     private let minLabelWidth: CGFloat = 30
-
-    @State private var chartWidth: CGFloat = 0
 
     /// Seconds spanned by one bar, used to size the scrollable visible domain.
     private var secondsPerBar: TimeInterval {
@@ -37,80 +65,109 @@ struct ZoneHistoryChart<Point: ZoneHistoryPoint>: View {
         return max(1, Int((Double(visibleBars) / Double(maxLabels)).rounded(.up)))
     }
 
-    /// The bar's position in the series, so labels can be strided by index while
-    /// each shown label still centers on exactly one bar.
-    private func barIndex(for date: Date) -> Int {
-        guard let first = points.first?.date else { return 0 }
-        return Calendar.zoneScope.dateComponents([component], from: first, to: date).value(for: component) ?? 0
+    /// The first and last bar starts.
+    private static func bounds(of points: [Point]) -> ClosedRange<Date>? {
+        guard let first = points.first?.date, let last = points.last?.date, first <= last else { return nil }
+        return first...last
     }
 
-    private func showsLabel(for date: Date) -> Bool {
-        let index = barIndex(for: date)
-        return index >= 0 && index % labelStride == 0
-    }
-
-    /// The label period a bar belongs to; the month name shows on the first labeled
-    /// bar of each period. Weekly = calendar month; daily subdivides the month at the
-    /// 1st/11th/21st so a month label stays visible within the 12-day window (and, when
-    /// labels are thinned, shifts onto the following labeled day rather than vanishing).
-    private func labelPeriod(for date: Date) -> (Int, Int, Int) {
-        let c = Calendar.zoneScope.dateComponents([.year, .month, .day], from: date)
-        let segment = component == .day ? min(2, ((c.day ?? 1) - 1) / 10) : 0
-        return (c.year ?? 0, c.month ?? 0, segment)
-    }
-
-    /// The month name shows on the first labeled bar of each label period; later
-    /// labels in the same period blank the month line to keep the days aligned.
-    private func showsMonth(for date: Date) -> Bool {
-        guard let previousLabeled = Calendar.zoneScope.date(byAdding: component, value: -labelStride, to: date) else {
-            return true
+    /// The whole x-axis: from the first bar's start to the end of the last bar. Set
+    /// explicitly because empty bars draw no marks, so the data alone would end the
+    /// axis at the last bar with minutes (e.g. yesterday, before today's workout).
+    private var xDomain: ClosedRange<Date> {
+        guard let bounds = Self.bounds(of: points),
+              let end = calendar.date(byAdding: component, value: 1, to: bounds.upperBound) else {
+            return Date()...Date()
         }
-        return labelPeriod(for: previousLabeled) != labelPeriod(for: date)
+        return bounds.lowerBound...end
     }
 
-    /// Anchors the initial scroll position so the most recent bars are visible.
-    private var scrollAnchor: Date? {
-        guard let last = points.last?.date else { return nil }
-        let calendar = Calendar.zoneScope
-        return calendar.date(byAdding: component, value: -(visibleBars - 1), to: last) ?? points.first?.date
+    /// The visible window's length in seconds: `visibleBars` calendar bars from the
+    /// anchor, so a window across a DST change still spans whole bars.
+    ///
+    /// Scrolling is deliberately not snapped to bars: Swift Charts' date-based
+    /// `valueAligned` snapping sometimes opened a window that crossed a DST change one
+    /// bar early. Rotation stays exact without it, because `TrendWindow` rounds to the
+    /// nearest whole bar.
+    private var visibleLength: TimeInterval {
+        let start = scroll.start
+        guard let end = calendar.date(byAdding: component, value: visibleBars, to: start) else {
+            return TimeInterval(visibleBars) * secondsPerBar
+        }
+        return end.timeIntervalSince(start)
+    }
+
+    /// Before a new width takes effect, moves the scroll anchor so the right edge stays
+    /// put if the bar count changes. Done here, synchronously, so the chart recreated
+    /// for the new count (`.id(visibleBars)`) opens at the right place.
+    private func updateWidth(_ width: CGFloat) {
+        let oldBars = visibleBars
+        let newBars = TrendWindow.visibleBars(forWidth: width, component: component)
+        guard let bounds = Self.bounds(of: points) else {
+            chartWidth = width
+            return
+        }
+        let bars = TrendBars(component: component, bounds: bounds, calendar: calendar)
+        if chartWidth == 0 {
+            // First measurement: the user hasn't scrolled yet, so open on the newest
+            // bars. (Charts may have written a stray position while laid out at zero
+            // width, so the anchor can't be trusted here.)
+            scroll.start = bars.start(endingAt: bounds.upperBound, bars: newBars)
+        } else if newBars != oldBars {
+            scroll.start = bars.start(keepingEndOf: scroll.start, from: oldBars, to: newBars)
+        }
+        chartWidth = width
     }
 
     var body: some View {
+        let labels = TrendAxisLabels(
+            barStarts: points.map(\.date), component: component, stride: labelStride, calendar: calendar
+        )
+        let scroll = scroll
         Chart(points) { point in
             ForEach(visibleZones) { zone in
-                BarMark(
-                    x: .value("Date", point.date, unit: component),
-                    y: .value("Minutes", point.zoneMinutes[zone.number])
-                )
-                .foregroundStyle(by: .value("Zone", zone.name))
+                let minutes = point.zoneMinutes[zone.number]
+                // Empty segments draw nothing, so skip their marks.
+                if minutes > 0 {
+                    BarMark(
+                        x: .value("Date", point.date, unit: component),
+                        y: .value("Minutes", minutes)
+                    )
+                    .foregroundStyle(by: .value("Zone", zone.name))
+                }
             }
         }
         .chartForegroundStyleScale(
             domain: visibleZones.map(\.name),
             range: visibleZones.map(\.color)
         )
-        .chartXVisibleDomain(length: TimeInterval(visibleBars) * secondsPerBar)
+        .chartXScale(domain: xDomain)
+        .chartXVisibleDomain(length: visibleLength)
         .chartScrollableAxes(.horizontal)
-        .chartScrollPosition(initialX: scrollAnchor ?? Date())
+        .chartScrollPosition(x: Binding(get: { scroll.start }, set: { scroll.start = $0 }))
         .chartXAxis {
             AxisMarks(values: .stride(by: component)) { value in
                 AxisGridLine()
-                if let date = value.as(Date.self), showsLabel(for: date) {
+                if let date = value.as(Date.self), let label = labels.label(for: date) {
                     AxisValueLabel(centered: true) {
                         VStack(spacing: 0) {
                             Text(date, format: .dateTime.month(.abbreviated))
                                 .foregroundStyle(.primary)
                                 .bold()
-                                .opacity(showsMonth(for: date) ? 1 : 0)
+                                .opacity(label.showsMonth ? 1 : 0)
                             Text(date, format: .dateTime.day())
                         }
                     }
                 }
             }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { chartWidth = $0 }
+        // A new bar count recreates the chart, which then reads the scroll anchor. So
+        // does the first measurement: a chart first laid out at zero width keeps a
+        // slightly wrong position, even when the bar count stays at the minimum.
+        .id(chartWidth > 0 ? visibleBars : 0)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { updateWidth($0) }
         // Monday-first so weekly bars and axis marks bin to the same weeks as the data.
-        .environment(\.calendar, .zoneScope)
+        .environment(\.calendar, calendar)
         .padding(.horizontal)
     }
 }

@@ -23,6 +23,8 @@ the git history (March to December 2026).
 - Workout cache kept between launches, so a cold launch skips the full HealthKit backfill.
 - Privacy manifest, export-compliance declaration and a privacy policy.
 - iPhone and iPad support, iOS 26.0 or later.
+- Trends shows more bars on wider screens instead of wider bars: up to four weeks of days
+  or six months of weeks on a full-screen iPad. iPhones still show 12.
 - Tap a day in a week card's chart (or use the VoiceOver action) to open that day in Day
   mode. Day and Week mode share one selected day: switching modes or swiping keeps your
   place, and swiping weeks keeps the weekday.

@@ -20,6 +20,16 @@ enum DisplayMode: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// The mode to open in: Week, or in Debug builds the `-ZoneScopeMode` launch argument
+    /// (`Day`, `Week` or `Trends`), so screenshots can start in any mode.
+    static var launchMode: DisplayMode {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "ZoneScopeMode").flatMap(DisplayMode.init(rawValue:)) ?? .week
+        #else
+        .week
+        #endif
+    }
+
     /// The picker's segments in a layout.
     static func cases(for layout: ZoneLayout) -> [DisplayMode] {
         switch layout {
