@@ -396,7 +396,11 @@ project's style guidelines):
   screen shows more history rather than wider bars. Both granularities use the same
   count at a given width, so daily and weekly bars render at an identical width. The
   visible window spans that many *calendar* bars, so a window across a DST change still
-  covers whole bars.
+  covers whole bars. Bars (`unit:`) and axis marks (`.stride(by:)`) are given
+  `Calendar.zoneScope` explicitly: Swift Charts ignores the `\.calendar` environment
+  for both and would otherwise bin weeks with the system calendar (Sunday-first in many
+  regions), placing each weekly bar a day left of its Monday-first slot, selection band
+  and tap target.
 
   **Scrolling performance.** Nothing the chart's body depends on changes while the user
   scrolls, so Swift Charts scrolls without rebuilding the marks:

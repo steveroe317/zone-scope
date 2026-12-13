@@ -189,7 +189,7 @@ struct ZoneHistoryChart<Point: ZoneHistoryPoint>: View {
                     }
             }
             ForEach(points) { point in
-                TrendBarMarks(point: point, component: component, visibleZones: visibleZones)
+                TrendBarMarks(point: point, component: component, visibleZones: visibleZones, calendar: calendar)
             }
         }
         .chartForegroundStyleScale(
@@ -209,7 +209,7 @@ struct ZoneHistoryChart<Point: ZoneHistoryPoint>: View {
             }
         }
         .chartXAxis {
-            AxisMarks(values: .stride(by: component)) { value in
+            AxisMarks(values: .stride(by: component, calendar: calendar)) { value in
                 AxisGridLine()
                 if let date = value.as(Date.self), let label = labels.label(for: date) {
                     AxisValueLabel(centered: true) {
@@ -229,7 +229,10 @@ struct ZoneHistoryChart<Point: ZoneHistoryPoint>: View {
         // slightly wrong position, even when the bar count stays at the minimum.
         .id(chartWidth > 0 ? visibleBars : 0)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { updateWidth($0) }
-        // Monday-first so weekly bars and axis marks bin to the same weeks as the data.
+        // Monday-first, like the data. Charts doesn't use this environment calendar to
+        // bin `unit:` bars or place `stride` axis marks (it uses the system calendar,
+        // Sunday-first in many regions), so those are given `calendar` explicitly too;
+        // without it weekly bars sat a day left of their slot and selection band.
         .environment(\.calendar, calendar)
         .padding(.horizontal)
     }
@@ -240,13 +243,15 @@ private struct TrendBarMarks<Point: ZoneHistoryPoint>: ChartContent {
     let point: Point
     let component: Calendar.Component
     let visibleZones: [Zone]
+    /// Bins the bar into its Monday-first week, matching the selection band and taps.
+    let calendar: Calendar
 
     var body: some ChartContent {
         ForEach(visibleZones) { zone in
             let minutes = point.zoneMinutes[zone.number]
             if minutes > 0 {
                 BarMark(
-                    x: .value("Date", point.date, unit: component),
+                    x: .value("Date", point.date, unit: component, calendar: calendar),
                     y: .value("Minutes", minutes)
                 )
                 .foregroundStyle(by: .value("Zone", zone.name))
