@@ -33,6 +33,31 @@ struct TrendBars {
         return self.start(endingAt: last, bars: newBars)
     }
 
+    /// The start of the bar containing `date`, or `nil` outside the series (a tap
+    /// past either end).
+    func bar(containing date: Date) -> Date? {
+        guard let start = calendar.dateInterval(of: component, for: date)?.start,
+              bounds.contains(start) else { return nil }
+        return start
+    }
+
+    /// A window start that keeps `bars` bars from `start` but scrolls just far enough
+    /// to show the bar containing `date` whole (a selected bar, when opening the
+    /// inspector narrows the chart). Unchanged if that bar is already in view.
+    func start(_ start: Date, revealing date: Date, bars: Int) -> Date {
+        guard let selected = bar(containing: date) else { return start }
+        let first = nearestBarStart(to: start)
+        let last = calendar.date(byAdding: component, value: bars - 1, to: first) ?? first
+        if selected < first {
+            let end = calendar.date(byAdding: component, value: bars - 1, to: selected) ?? selected
+            return self.start(endingAt: end, bars: bars)
+        }
+        if selected > last {
+            return self.start(endingAt: selected, bars: bars)
+        }
+        return start
+    }
+
     private func nearestBarStart(to date: Date) -> Date {
         guard let bar = calendar.dateInterval(of: component, for: date) else { return date }
         return date.timeIntervalSince(bar.start) > bar.duration / 2 ? bar.end : bar.start

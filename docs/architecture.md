@@ -68,6 +68,9 @@ ZoneScope/
 │   ├── TrendBars.swift            # Placing the Trends window (newest bars, rotation)
 │   ├── TrendScrollAnchor.swift    # Non-observed Trends scroll position
 │   ├── TrendAxisLabels.swift      # Precomputed Trends axis-label decisions
+│   ├── TrendCallout.swift         # Selected Trends bar's breakdown on the chart (iPhone)
+│   ├── TrendInspectorView.swift   # Selected Trends bar's breakdown in an inspector (iPad)
+│   ├── PeriodTitle.swift          # "Today" / "Last Week" / date-range titles
 │   ├── ZoneMinutes.swift          # Per-zone minutes value type (+ summation)
 │   ├── Zone.swift                 # Shared zone metadata (number / name / color)
 │   ├── ZoneVisibility.swift       # Persisted set of visible zones (bitmask)
@@ -246,7 +249,16 @@ project's style guidelines):
   granularity it is handed (passing the day/week series and the matching
   `Calendar.Component`), applying the per-series "no data" check and falling back
   to `NoWorkoutDataView` when the selected granularity has no non-zero data. The
-  Daily · Weekly control itself lives in `ContentView`'s bottom bar.
+  Daily · Weekly control itself lives in `ContentView`'s bottom bar (iPhone) or
+  toolbar (iPad). It owns the Trends **selection** (the tapped bar's start date,
+  cleared when the granularity changes) and, on iPad, presents `TrendInspectorView`
+  in an `.inspector` while a bar is selected. The inspector modifier is attached in
+  the regular layout only: on iPhone it stopped the chart from respecting
+  `ContentView`'s bottom picker inset. On iPhone the chart shows `TrendCallout`
+  instead. In the iPad toolbar the segmented Daily · Weekly picker hides the
+  toolbar's shared glass background (`sharedBackgroundVisibility(.hidden)`) and a
+  `ToolbarSpacer` separates it from the zones menu: otherwise iOS 26 draws the shared
+  capsule around the picker's own capsule, a visible double edge.
 - **`AboutView`** — a sheet (grouped `List`) with the app intro, a Features list
   (built from `AboutFeatureRow`s), how zones are calculated, a privacy note, the
   health disclaimer, and the bundle version. Depends on no HealthKit
@@ -276,8 +288,9 @@ project's style guidelines):
   (`selectDayInPlace`) rather than switching modes, and the week chart marks the
   selected day. Its preview loads the sample data at an iPad size.
 - **`ZonePeriodCard`** — one carousel page, generic over `ZoneHistoryPoint` and an
-  optional secondary-view `Detail`: a dated header (relative "Today"/"This Week"/
-  "Yesterday"/"Last Week", else a date or week range) over the body — the summary
+  optional secondary-view `Detail`: a dated header (`PeriodTitle`: relative
+  "Today"/"This Week"/"Yesterday"/"Last Week", else a date or week range, shared with
+  the Trends inspector and callout) over the body — the summary
   (`ZoneChartView`) when the period has data, a "Rest Day"/"Rest Week"
   `ContentUnavailableView` for an empty *past* period, or `NoWorkoutDataView` for the
   empty *current* period. In the has-data branch the summary is paired with the
@@ -332,7 +345,13 @@ project's style guidelines):
   Charts stacked `BarMark` chart, one bar per component (height = total minutes,
   segments colored by the visible zones), horizontally scrollable with the most
   recent bars anchored initially; renders only the visible `[Zone]` list it is
-  given (hidden zones drop their segment and legend entry). The number of bars on
+  given (hidden zones drop their segment and legend entry). A `SpatialTapGesture`
+  through `chartGesture` (not a drag, so scrolling still works) selects a bar via
+  `TrendBars.bar(containing:)`; the selected bar gets the Overview's faint band, and on
+  iPhone that band carries a `TrendCallout` annotation placed on the side toward the
+  middle of the visible window. When opening the inspector narrows the chart,
+  `updateWidth` also scrolls just enough to keep the selected bar in view
+  (`TrendBars.start(_:revealing:bars:)`). The number of bars on
   screen, `visibleBars`, comes from the measured chart width via
   `TrendWindow.visibleBars(forWidth:component:)`: one bar per 32 pt slot, at least 12
   (every iPhone) and at most 28 days or 26 weeks (a full-screen iPad), so a wider

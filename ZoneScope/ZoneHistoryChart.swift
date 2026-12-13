@@ -20,6 +20,12 @@ struct ZoneHistoryChart<Point: ZoneHistoryPoint>: View {
     /// The calendar unit each bar spans — `.day` or `.weekOfYear`.
     let component: Calendar.Component
     let visibleZones: [Zone]
+    /// The selected bar's start, set by tapping a bar; tapping it again, or past either
+    /// end of the series, clears it. Changing it rebuilds the chart once, not per frame.
+    @Binding var selection: Date?
+    /// Whether the selected bar shows its breakdown on the chart (iPhone). iPad shows
+    /// it in an inspector instead, so the chart only marks the bar.
+    let showsCallout: Bool
 
     /// Built once per chart rather than per axis mark: `Calendar.zoneScope` is computed.
     private let calendar: Calendar
@@ -30,10 +36,18 @@ struct ZoneHistoryChart<Point: ZoneHistoryPoint>: View {
 
     @State private var chartWidth: CGFloat = 0
 
-    init(points: [Point], component: Calendar.Component, visibleZones: [Zone]) {
+    init(
+        points: [Point],
+        component: Calendar.Component,
+        visibleZones: [Zone],
+        selection: Binding<Date?> = .constant(nil),
+        showsCallout: Bool = false
+    ) {
         self.points = points
         self.component = component
         self.visibleZones = visibleZones
+        _selection = selection
+        self.showsCallout = showsCallout
         let calendar = Calendar.zoneScope
         self.calendar = calendar
         let start = Self.bounds(of: points).map {
@@ -97,24 +111,59 @@ struct ZoneHistoryChart<Point: ZoneHistoryPoint>: View {
         return end.timeIntervalSince(start)
     }
 
+    /// The bar series, for placing the window and resolving taps.
+    private var bars: TrendBars? {
+        Self.bounds(of: points).map { TrendBars(component: component, bounds: $0, calendar: calendar) }
+    }
+
+    /// The selected bar, if it is one of this chart's bars.
+    private var selectedPoint: Point? {
+        guard let selection else { return nil }
+        return points.first { $0.date == selection }
+    }
+
+    /// The callout sits beside the selected bar, on the side toward the middle of the
+    /// visible window, so it doesn't run off the chart's edge. Read when the selection
+    /// changes; the chart isn't rebuilt while scrolling.
+    private func calloutPosition(for date: Date) -> AnnotationPosition {
+        let middle = calendar.date(byAdding: component, value: visibleBars / 2, to: scroll.start) ?? scroll.start
+        return date < middle ? .trailing : .leading
+    }
+
+    /// Selects the tapped bar, or clears the selection when the tap is on the selected
+    /// bar or past either end of the series.
+    private func select(at date: Date) {
+        let bar = bars?.bar(containing: date)
+        selection = bar == selection ? nil : bar
+    }
+
     /// Before a new width takes effect, moves the scroll anchor so the right edge stays
     /// put if the bar count changes. Done here, synchronously, so the chart recreated
     /// for the new count (`.id(visibleBars)`) opens at the right place.
     private func updateWidth(_ width: CGFloat) {
         let oldBars = visibleBars
         let newBars = TrendWindow.visibleBars(forWidth: width, component: component)
-        guard let bounds = Self.bounds(of: points) else {
+        guard let bars else {
             chartWidth = width
             return
         }
-        let bars = TrendBars(component: component, bounds: bounds, calendar: calendar)
+        let bounds = bars.bounds
         if chartWidth == 0 {
             // First measurement: the user hasn't scrolled yet, so open on the newest
             // bars. (Charts may have written a stray position while laid out at zero
             // width, so the anchor can't be trusted here.)
             scroll.start = bars.start(endingAt: bounds.upperBound, bars: newBars)
+            // A selection kept across a re-created chart (an iPad window resized
+            // across the iPhone layout) stays in view.
+            if let selection {
+                scroll.start = bars.start(scroll.start, revealing: selection, bars: newBars)
+            }
         } else if newBars != oldBars {
             scroll.start = bars.start(keepingEndOf: scroll.start, from: oldBars, to: newBars)
+            // Opening the inspector narrows the chart: keep the selected bar in view.
+            if let selection {
+                scroll.start = bars.start(scroll.start, revealing: selection, bars: newBars)
+            }
         }
         chartWidth = width
     }
@@ -124,17 +173,23 @@ struct ZoneHistoryChart<Point: ZoneHistoryPoint>: View {
             barStarts: points.map(\.date), component: component, stride: labelStride, calendar: calendar
         )
         let scroll = scroll
-        Chart(points) { point in
-            ForEach(visibleZones) { zone in
-                let minutes = point.zoneMinutes[zone.number]
-                // Empty segments draw nothing, so skip their marks.
-                if minutes > 0 {
-                    BarMark(
-                        x: .value("Date", point.date, unit: component),
-                        y: .value("Minutes", minutes)
-                    )
-                    .foregroundStyle(by: .value("Zone", zone.name))
-                }
+        let selected = selectedPoint
+        Chart {
+            if let selected, let end = calendar.date(byAdding: component, value: 1, to: selected.date) {
+                RectangleMark(xStart: .value("Date", selected.date), xEnd: .value("Date", end))
+                    .foregroundStyle(Color.primary.opacity(0.08))
+                    .annotation(position: calloutPosition(for: selected.date), alignment: .top) {
+                        if showsCallout {
+                            TrendCallout(
+                                title: PeriodTitle.string(for: selected.date, component: component, calendar: calendar),
+                                zoneMinutes: selected.zoneMinutes,
+                                visibleZones: visibleZones
+                            )
+                        }
+                    }
+            }
+            ForEach(points) { point in
+                TrendBarMarks(point: point, component: component, visibleZones: visibleZones)
             }
         }
         .chartForegroundStyleScale(
@@ -145,6 +200,14 @@ struct ZoneHistoryChart<Point: ZoneHistoryPoint>: View {
         .chartXVisibleDomain(length: visibleLength)
         .chartScrollableAxes(.horizontal)
         .chartScrollPosition(x: Binding(get: { scroll.start }, set: { scroll.start = $0 }))
+        // A tap, not a drag, so horizontal scrolling still works.
+        .chartGesture { proxy in
+            SpatialTapGesture().onEnded { value in
+                if let date: Date = proxy.value(atX: value.location.x) {
+                    select(at: date)
+                }
+            }
+        }
         .chartXAxis {
             AxisMarks(values: .stride(by: component)) { value in
                 AxisGridLine()
@@ -169,6 +232,26 @@ struct ZoneHistoryChart<Point: ZoneHistoryPoint>: View {
         // Monday-first so weekly bars and axis marks bin to the same weeks as the data.
         .environment(\.calendar, calendar)
         .padding(.horizontal)
+    }
+}
+
+/// One bar's stacked zone segments. Empty segments draw nothing, so they get no marks.
+private struct TrendBarMarks<Point: ZoneHistoryPoint>: ChartContent {
+    let point: Point
+    let component: Calendar.Component
+    let visibleZones: [Zone]
+
+    var body: some ChartContent {
+        ForEach(visibleZones) { zone in
+            let minutes = point.zoneMinutes[zone.number]
+            if minutes > 0 {
+                BarMark(
+                    x: .value("Date", point.date, unit: component),
+                    y: .value("Minutes", minutes)
+                )
+                .foregroundStyle(by: .value("Zone", zone.name))
+            }
+        }
     }
 }
 

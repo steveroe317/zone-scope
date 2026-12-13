@@ -53,29 +53,7 @@ struct ZonePeriodCard<Point: ZoneHistoryPoint, Detail: View>: View {
 
     /// A relative ("Today", "This Week") or absolute date title for the period.
     private var title: String {
-        let calendar = Calendar.zoneScope
-        let now = Date()
-        if component == .day {
-            let today = calendar.startOfDay(for: now)
-            let offset = calendar.dateComponents([.day], from: point.date, to: today).day ?? 0
-            switch offset {
-            case 0: return "Today"
-            case 1: return "Yesterday"
-            default: return point.date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
-            }
-        } else {
-            let currentWeekStart = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
-            let offset = calendar.dateComponents([.weekOfYear], from: point.date, to: currentWeekStart).weekOfYear ?? 0
-            switch offset {
-            case 0: return "This Week"
-            case 1: return "Last Week"
-            default:
-                let end = calendar.date(byAdding: .day, value: 6, to: point.date) ?? point.date
-                let start = point.date.formatted(.dateTime.month(.abbreviated).day())
-                let finish = end.formatted(.dateTime.month(.abbreviated).day())
-                return "\(start) – \(finish)"
-            }
-        }
+        PeriodTitle.string(for: point.date, component: component)
     }
 
     var body: some View {

@@ -13,4 +13,9 @@ enum TrendGranularity: String, CaseIterable, Identifiable {
     case weekly = "Weekly"
 
     var id: String { rawValue }
+
+    /// The calendar unit one Trends bar spans.
+    var component: Calendar.Component {
+        self == .daily ? .day : .weekOfYear
+    }
 }

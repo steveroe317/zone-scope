@@ -257,7 +257,8 @@ Each phase builds, passes the tests and lint, and can be committed on its own.
    previews are the main way to check layouts before a device run.
 5. **Width-scaled Trends.** `TrendWindow` and its use in `ZoneHistoryChart`. Tests:
    bar counts at iPhone, iPad mini, 11" and 13" widths, for both components.
-6. **Trends selection.** `PeriodTitle` extraction, tap selection, the inspector
+6. **Trends selection.** *(Done 2026-12-12. The selection lives in `TrendsView`, not
+   `ContentView`, which is at SwiftLint's type-length limit.)* `PeriodTitle` extraction, tap selection, the inspector
    (regular) and the annotation (compact). Tests: `PeriodTitle` for today, yesterday,
    this week, last week, older dates and a week that spans a year boundary.
 7. **Docs and release prep.** Update `docs/architecture.md` (Overview, `DaySelection`,

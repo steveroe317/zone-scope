@@ -165,7 +165,10 @@ struct ContentView: View {
                                         dailyHistory: healthKit.dailyHistory,
                                         weeklyHistory: healthKit.weeklyHistory,
                                         visibleZones: visibleZones,
-                                        granularity: trendGranularity
+                                        granularity: trendGranularity,
+                                        layout: layout,
+                                        maxHeartRate: healthKit.maxHeartRate,
+                                        restingHeartRate: healthKit.restingHeartRate
                                     )
                                 case .day:
                                     DayCarousel(
@@ -245,10 +248,15 @@ struct ContentView: View {
                             .fixedSize()
                     }
                     if isShowingTrends {
+                        // The segmented picker draws its own capsule, so it opts out of
+                        // the toolbar's shared glass background (two capsules otherwise),
+                        // and a spacer keeps the zones menu in a group of its own.
                         ToolbarItem(placement: .topBarTrailing) {
                             TrendGranularityPicker(selection: $trendGranularity)
                                 .fixedSize()
                         }
+                        .sharedBackgroundVisibility(.hidden)
+                        ToolbarSpacer(.fixed, placement: .topBarTrailing)
                     }
                 }
                 if healthKit.accessPhase == .ready {
