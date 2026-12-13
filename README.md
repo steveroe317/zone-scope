@@ -18,7 +18,8 @@ training zones.
   side in landscape and stacked in portrait.
 - **Trends** — a scrollable stacked-bar chart (Swift Charts) of zone minutes over
   the past year, with daily or weekly bars. Wider screens show more bars. Tap a bar
-  for its zone breakdown: a callout on iPhone, an inspector on iPad.
+  for its zone breakdown: a callout on iPhone, an inspector on iPad (swipe it right
+  to close it).
 - **Per-zone filter** — show or hide any zone (at least one always visible) to
   focus on what matters.
 

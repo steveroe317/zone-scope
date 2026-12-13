@@ -26,6 +26,11 @@ struct TrendsView: View {
     /// isn't a week bar.
     @State private var selection: Date?
 
+    /// Counts openings of the iPad inspector: its contents take this as their identity,
+    /// so each opening starts with fresh swipe state. Without it, an inspector reopened
+    /// (for example on the same bar, mid-collapse) kept the closing swipe's offset.
+    @State private var inspectorOpening = 0
+
     /// The selected bar's minutes, if it is in the current series.
     private var selectedMinutes: ZoneMinutes? {
         guard let selection else { return nil }
@@ -71,6 +76,7 @@ struct TrendsView: View {
                             self.selection = nil
                         }
                         .inspectorColumnWidth(min: 280, ideal: 320, max: 400)
+                        .id(inspectorOpening)
                     }
                 }
             } else {
@@ -79,6 +85,11 @@ struct TrendsView: View {
         }
         .onChange(of: granularity) {
             selection = nil
+        }
+        .onChange(of: selection) { oldValue, newValue in
+            if oldValue == nil, newValue != nil {
+                inspectorOpening += 1
+            }
         }
     }
 }

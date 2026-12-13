@@ -73,6 +73,7 @@ ZoneScope/
 │   ├── TrendAxisLabels.swift      # Precomputed Trends axis-label decisions
 │   ├── TrendCallout.swift         # Selected Trends bar's breakdown on the chart (iPhone)
 │   ├── TrendInspectorView.swift   # Selected Trends bar's breakdown in an inspector (iPad)
+│   ├── InspectorSwipe.swift       # Swipe-to-close logic for the Trends inspector
 │   ├── PeriodTitle.swift          # "Today" / "Last Week" / date-range titles
 │   ├── ZoneMinutes.swift          # Per-zone minutes value type (+ summation)
 │   ├── Zone.swift                 # Shared zone metadata (number / name / color)
@@ -262,7 +263,22 @@ project's style guidelines):
   in an `.inspector` while a bar is selected. The inspector modifier is attached in
   the regular layout only: on iPhone it stopped the chart from respecting
   `ContentView`'s bottom picker inset. On iPhone the chart shows `TrendCallout`
-  instead. In the iPad toolbar the segmented Daily · Weekly picker hides the
+  instead. The inspector closes when the selected bar is tapped again, from its Close
+  button (also Esc, `.keyboardShortcut(.cancelAction)`), with the VoiceOver escape
+  gesture, or with a swipe toward its trailing edge. For the swipe, `TrendInspectorView`
+  slides and fades its contents with the finger and closes the inspector once the drag
+  passes a third of the panel's width, or a flick is predicted to pass half of it.
+  Otherwise the contents spring back. The decisions live in `InspectorSwipe`, so they can
+  be unit tested. The gesture is a `simultaneousGesture` so the breakdown's vertical
+  `ScrollView` keeps scrolling. It locks to the axis of its first movement, so a
+  vertical scroll never moves the panel. It works in local coordinates, which SwiftUI
+  mirrors for right-to-left layouts, so it checks no layout direction. With Reduce Motion
+  on, the contents stay still, but the swipe still closes the inspector.
+  A closing swipe holds the contents where they were let go while the column collapses.
+  `TrendsView` therefore gives the inspector's contents a new identity
+  (`inspectorOpening`) each time the selection goes from none to a bar, so a reopened
+  inspector never inherits that offset.
+  In the iPad toolbar the segmented Daily · Weekly picker hides the
   toolbar's shared glass background (`sharedBackgroundVisibility(.hidden)`) and a
   `ToolbarSpacer` separates it from the zones menu: otherwise iOS 26 draws the shared
   capsule around the picker's own capsule, a visible double edge.
