@@ -11,9 +11,14 @@ training zones.
 
 ## Features
 
-- **Day / Week views** — a per-zone bar chart of time spent in each zone.
-- **History view** — a scrollable weekly stacked-bar chart (Swift Charts) showing
-  zone trends across the past year.
+- **Day and Week** — swipeable cards with the time spent in each zone for any day
+  or week of the past year, with an hourly chart on day cards and a 7-day chart on
+  week cards. Tap a day in a week's chart to open that day.
+- **Overview (iPad)** — the week and a selected day of it on one screen, side by
+  side in landscape and stacked in portrait.
+- **Trends** — a scrollable stacked-bar chart (Swift Charts) of zone minutes over
+  the past year, with daily or weekly bars. Wider screens show more bars. Tap a bar
+  for its zone breakdown: a callout on iPhone, an inspector on iPad.
 - **Per-zone filter** — show or hide any zone (at least one always visible) to
   focus on what matters.
 
