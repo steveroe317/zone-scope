@@ -34,8 +34,18 @@ No third-party dependencies.
 ## Building and running
 
 Open `ZoneScope.xcodeproj` and run the `ZoneScope-Development` scheme. Build
-settings live in `Config/*.xcconfig`; see [`SCHEMES.md`](SCHEMES.md). The
-`design/` folder holds app-icon concept artwork and isn't part of the build.
+settings live in `Config/*.xcconfig`; see [`SCHEMES.md`](SCHEMES.md).
+
+## Project layout
+
+| Path | Contents |
+|---|---|
+| `ZoneScope/` | The app's source, assets and privacy manifest |
+| `ZoneScopeTests/` | Unit tests (Swift Testing) |
+| `Config/` | Build settings as `.xcconfig` files |
+| `docs/` | Architecture, plans, code reviews, store readiness, privacy policy, support page |
+| `appstore/` | App Store screenshots: `ipad13/` (13" iPad) and `iphone69/` (6.9" iPhone). Made in the Simulator from the sample data; [`docs/app-store-readiness.md`](docs/app-store-readiness.md) says how to retake them. Not part of the build |
+| `design/` | App-icon concept artwork. Not part of the build |
 
 ## Documentation
 
