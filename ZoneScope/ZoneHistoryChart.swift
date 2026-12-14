@@ -36,6 +36,10 @@ struct ZoneHistoryChart<Point: ZoneHistoryPoint>: View {
 
     @State private var chartWidth: CGFloat = 0
 
+    /// The callout's measured size, for working out its frame when tapped (see
+    /// `TrendCalloutFrame`).
+    @State private var calloutFrame = TrendCalloutFrame()
+
     init(
         points: [Point],
         component: Calendar.Component,
@@ -125,9 +129,9 @@ struct ZoneHistoryChart<Point: ZoneHistoryPoint>: View {
     /// The callout sits beside the selected bar, on the side toward the middle of the
     /// visible window, so it doesn't run off the chart's edge. Read when the selection
     /// changes; the chart isn't rebuilt while scrolling.
-    private func calloutPosition(for date: Date) -> AnnotationPosition {
+    private func calloutIsLeading(for date: Date) -> Bool {
         let middle = calendar.date(byAdding: component, value: visibleBars / 2, to: scroll.start) ?? scroll.start
-        return date < middle ? .trailing : .leading
+        return date >= middle
     }
 
     /// Selects the tapped bar, or clears the selection when the tap is on the selected
@@ -174,22 +178,47 @@ struct ZoneHistoryChart<Point: ZoneHistoryPoint>: View {
         )
         let scroll = scroll
         let selected = selectedPoint
+        // Decided once per body, like the callout's placement: the tap gesture below
+        // captures the same value, so scrolling can't make it disagree with the drawing.
+        let calloutLeading = selected.map { calloutIsLeading(for: $0.date) } ?? false
+        let callout = calloutFrame
         Chart {
+            // The selection band, declared first so it sits behind the bars.
             if let selected, let end = calendar.date(byAdding: component, value: 1, to: selected.date) {
                 RectangleMark(xStart: .value("Date", selected.date), xEnd: .value("Date", end))
                     .foregroundStyle(Color.primary.opacity(0.08))
-                    .annotation(position: calloutPosition(for: selected.date), alignment: .top) {
-                        if showsCallout {
-                            TrendCallout(
-                                title: PeriodTitle.string(for: selected.date, component: component, calendar: calendar),
-                                zoneMinutes: selected.zoneMinutes,
-                                visibleZones: visibleZones
-                            )
-                        }
-                    }
             }
             ForEach(points) { point in
                 TrendBarMarks(point: point, component: component, visibleZones: visibleZones, calendar: calendar)
+            }
+            // The callout, on a clear copy of the band declared after the bars: an
+            // annotation draws with its mark, so on the band itself later bars covered it.
+            if showsCallout, let selected,
+               let end = calendar.date(byAdding: component, value: 1, to: selected.date) {
+                RectangleMark(xStart: .value("Date", selected.date), xEnd: .value("Date", end))
+                    .foregroundStyle(.clear)
+                    .accessibilityHidden(true)
+                    // An explicit spacing and no overflow resolution, so the callout is
+                    // exactly where `TrendCalloutFrame` works it out to be.
+                    .annotation(
+                        position: calloutLeading ? .leading : .trailing,
+                        alignment: .top,
+                        spacing: TrendCalloutFrame.spacing,
+                        overflowResolution: .init(x: .disabled, y: .disabled)
+                    ) {
+                        TrendCallout(
+                            title: PeriodTitle.string(for: selected.date, component: component, calendar: calendar),
+                            zoneMinutes: selected.zoneMinutes,
+                            visibleZones: visibleZones
+                        ) {
+                            self.selection = nil
+                        }
+                        // Only the size: Charts lays annotations out apart from the chart,
+                        // so their measured position isn't where they appear.
+                        .onGeometryChange(for: CGSize.self) { $0.size } action: { size in
+                            callout.size = size
+                        }
+                    }
             }
         }
         .chartForegroundStyleScale(
@@ -200,9 +229,25 @@ struct ZoneHistoryChart<Point: ZoneHistoryPoint>: View {
         .chartXVisibleDomain(length: visibleLength)
         .chartScrollableAxes(.horizontal)
         .chartScrollPosition(x: Binding(get: { scroll.start }, set: { scroll.start = $0 }))
-        // A tap, not a drag, so horizontal scrolling still works.
+        // A tap, not a drag, so horizontal scrolling still works. Charts doesn't deliver
+        // touches to the callout, so this gesture also gets taps on it: one inside the
+        // callout's worked-out frame closes it instead of selecting the bar underneath.
         .chartGesture { proxy in
             SpatialTapGesture().onEnded { value in
+                if showsCallout, let selected,
+                   let end = calendar.date(byAdding: component, value: 1, to: selected.date),
+                   let bandStart = proxy.position(forX: selected.date),
+                   let bandEnd = proxy.position(forX: end),
+                   let plotBottom = proxy.position(forY: 0.0),
+                   let frame = callout.frame(
+                       band: bandStart...max(bandStart, bandEnd),
+                       isLeading: calloutLeading,
+                       top: plotBottom - proxy.plotAreaSize.height
+                   ),
+                   frame.contains(value.location) {
+                    selection = nil
+                    return
+                }
                 if let date: Date = proxy.value(atX: value.location.x) {
                     select(at: date)
                 }
@@ -268,6 +313,15 @@ private struct TrendBarMarks<Point: ZoneHistoryPoint>: ChartContent {
 #Preview("Weekly") {
     ZoneHistoryChart(points: WeeklyZoneData.samples, component: .weekOfYear, visibleZones: Zone.all)
         .frame(height: 320)
+}
+
+#Preview("Callout") {
+    @Previewable @State var selection: Date? = DailyZoneData.samples[DailyZoneData.samples.count - 6].date
+    ZoneHistoryChart(
+        points: DailyZoneData.samples, component: .day, visibleZones: Zone.all,
+        selection: $selection, showsCallout: true
+    )
+    .frame(height: 320)
 }
 
 #Preview("Subset of zones") {

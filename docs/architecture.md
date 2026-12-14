@@ -72,6 +72,7 @@ ZoneScope/
 │   ├── TrendScrollAnchor.swift    # Non-observed Trends scroll position
 │   ├── TrendAxisLabels.swift      # Precomputed Trends axis-label decisions
 │   ├── TrendCallout.swift         # Selected Trends bar's breakdown on the chart (iPhone)
+│   ├── TrendCalloutFrame.swift    # Where the callout is, so a tap on it closes it
 │   ├── TrendInspectorView.swift   # Selected Trends bar's breakdown in an inspector (iPad)
 │   ├── InspectorSwipe.swift       # Swipe-to-close logic for the Trends inspector
 │   ├── PeriodTitle.swift          # "Today" / "Last Week" / date-range titles
@@ -386,8 +387,24 @@ project's style guidelines):
   given (hidden zones drop their segment and legend entry). A `SpatialTapGesture`
   through `chartGesture` (not a drag, so scrolling still works) selects a bar via
   `TrendBars.bar(containing:)`; the selected bar gets the Overview's faint band, and on
-  iPhone that band carries a `TrendCallout` annotation placed on the side toward the
-  middle of the visible window. When opening the inspector narrows the chart,
+  iPhone a `TrendCallout` annotation placed on the side toward the middle of the
+  visible window. The band is declared before the bars so it sits behind them, but the
+  callout hangs off a clear copy of the band declared *after* the bars: an annotation
+  draws with its mark, so on the band itself later bars drew over the callout. The
+  callout is a card (solid background, since materials don't render in annotations,
+  plus a hairline border and shadow). Tapping it clears the selection. Swift Charts
+  delivers no touches to annotation views (a `Button` there never fires), so a tap on
+  the callout reaches only `chartGesture`. Nor can the callout report where it is:
+  Charts lays annotations out apart from the chart, so only their measured *size* is
+  right. The callout stores that size in a non-observed `TrendCalloutFrame`, and the tap
+  handler works out the callout's frame as Charts places it: beside the band
+  (`proxy.position(forX:)` of its edges), `TrendCalloutFrame.spacing` away, top-aligned
+  with the plot area. The annotation sets that spacing and disables overflow
+  resolution so the drawing matches, and the side (leading or trailing) is decided
+  once per body so scrolling can't make the two disagree. A tap inside that frame clears
+  the selection; any other tap selects as before. VoiceOver closes the callout through
+  an accessibility action.
+  When opening the inspector narrows the chart,
   `updateWidth` also scrolls just enough to keep the selected bar in view
   (`TrendBars.start(_:revealing:bars:)`). The number of bars on
   screen, `visibleBars`, comes from the measured chart width via

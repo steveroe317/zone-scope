@@ -26,7 +26,8 @@ the git history (March to December 2026).
 - Trends shows more bars on wider screens instead of wider bars: up to four weeks of days
   or six months of weeks on a full-screen iPad. iPhones still show 12.
 - Tap a Trends bar to see that day's or week's zone breakdown: in a callout on the chart
-  on iPhone, and in an inspector beside the chart on iPad. Tap the bar again to clear it.
+  on iPhone, and in an inspector beside the chart on iPad. Tap the bar again, or the callout,
+  to clear it.
   On iPad, you can also swipe the inspector right or press Esc to close it.
 - Tap a day in a week card's chart (or use the VoiceOver action) to open that day in Day
   mode. Day and Week mode share one selected day: switching modes or swiping keeps your
