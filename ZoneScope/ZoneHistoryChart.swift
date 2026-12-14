@@ -242,7 +242,7 @@ struct ZoneHistoryChart<Point: ZoneHistoryPoint>: View {
                    let frame = callout.frame(
                        band: bandStart...max(bandStart, bandEnd),
                        isLeading: calloutLeading,
-                       top: plotBottom - proxy.plotAreaSize.height
+                       top: plotBottom - proxy.plotSize.height
                    ),
                    frame.contains(value.location) {
                     selection = nil
