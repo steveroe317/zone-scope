@@ -17,6 +17,9 @@ SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES
 // Assets and localization
 ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES
 LOCALIZATION_PREFERS_STRING_CATALOGS = YES
+// Swift symbols for manually added String Catalog keys, e.g. Text(.helloWorld), as
+// AGENTS.md asks for. Set for the project, where Xcode's recommended-settings check looks.
+STRING_CATALOG_GENERATE_SYMBOLS = YES
 
 // Build behavior
 ALWAYS_SEARCH_USER_PATHS = NO
