@@ -1,0 +1,6 @@
+<svg>
+<!-- Exponentially Decreasing Bar Chart -->
+    <g id="bar-chart">
+        <rect x="670" y="712" width="108" height="64" rx="20" fill="#E3242B" />
+    </g>
+  </svg>

@@ -1,32 +1,24 @@
 {
-  "fill" : {
-    "solid" : "extended-gray:1.00000,1.00000"
-  },
+  "fill-specializations" : [
+    {
+      "value" : "system-light"
+    },
+    {
+      "appearance" : "dark",
+      "value" : "system-dark"
+    }
+  ],
   "groups" : [
     {
       "layers" : [
         {
-          "fill-specializations" : [
-            {
-              "value" : {
-                "solid" : "display-p3:0.23464,0.23464,0.23464,1.00000"
-              }
-            },
-            {
-              "appearance" : "dark",
-              "value" : {
-                "solid" : "display-p3:0.37790,0.37790,0.37790,1.00000"
-              }
-            }
-          ],
-          "image-name" : "magnifying glass.svg",
-          "name" : "magnifying glass",
-          "opacity" : 1,
+          "image-name" : "heart.svg",
+          "name" : "heart",
           "position" : {
-            "scale" : 1.2,
+            "scale" : 0.6,
             "translation-in-points" : [
-              23,
-              -27
+              160,
+              -194
             ]
           }
         }
@@ -45,7 +37,14 @@
         {
           "hidden" : false,
           "image-name" : "bar chart.svg",
-          "name" : "bar chart"
+          "name" : "bar chart",
+          "position" : {
+            "scale" : 1,
+            "translation-in-points" : [
+              0,
+              66
+            ]
+          }
         }
       ],
       "shadow" : {

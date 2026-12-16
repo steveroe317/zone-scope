@@ -1,0 +1,196 @@
+{
+  "fill-specializations" : [
+    {
+      "value" : "system-light"
+    },
+    {
+      "appearance" : "dark",
+      "value" : "system-dark"
+    }
+  ],
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "fill" : "automatic",
+          "glass" : false,
+          "hidden" : true,
+          "image-name" : "magnifying-glass.svg",
+          "name" : "magnifying-glass",
+          "opacity" : 1,
+          "position" : {
+            "scale" : 1.1,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.3
+      }
+    },
+    {
+      "hidden" : true,
+      "layers" : [
+        {
+          "fill" : "automatic",
+          "hidden" : false,
+          "image-name" : "graph.svg",
+          "name" : "graph",
+          "opacity" : 1,
+          "position" : {
+            "scale" : 1.33,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.3
+      }
+    },
+    {
+      "layers" : [
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "srgb:0.00000,0.71535,0.13115,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "srgb:0.19608,0.70196,0.29020,1.00000"
+              }
+            }
+          ],
+          "image-name" : "green-bar.svg",
+          "name" : "green-bar",
+          "position" : {
+            "scale" : 1.33,
+            "translation-in-points" : [
+              -283,
+              5.684341886080802e-14
+            ]
+          }
+        },
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "srgb:0.00000,0.32307,0.77809,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "extended-srgb:0.00000,0.53333,1.00000,1.00000"
+              }
+            }
+          ],
+          "image-name" : "blue-bar.svg",
+          "name" : "blue-bar",
+          "position" : {
+            "scale" : 1.33,
+            "translation-in-points" : [
+              -94,
+              129
+            ]
+          }
+        },
+        {
+          "fill-specializations" : [
+            {
+              "value" : {
+                "solid" : "srgb:1.00000,0.50431,0.00000,1.00000"
+              }
+            },
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "srgb:0.96078,0.50980,0.05098,1.00000"
+              }
+            }
+          ],
+          "image-name" : "orange-bar.svg",
+          "name" : "orange-bar",
+          "position" : {
+            "scale" : 1.33,
+            "translation-in-points" : [
+              94,
+              220.99999999999994
+            ]
+          }
+        },
+        {
+          "fill" : {
+            "solid" : "srgb:0.94000,0.00000,0.03445,1.00000"
+          },
+          "image-name" : "red-bar.svg",
+          "name" : "red-bar",
+          "position" : {
+            "scale" : 1.33,
+            "translation-in-points" : [
+              283,
+              332
+            ]
+          }
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.3
+      }
+    },
+    {
+      "layers" : [
+        {
+          "hidden" : false,
+          "image-name" : "heart.svg",
+          "name" : "heart",
+          "opacity" : 1,
+          "position" : {
+            "scale" : 1.33,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.3
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "circles" : [
+      "watchOS"
+    ],
+    "squares" : "shared"
+  }
+}

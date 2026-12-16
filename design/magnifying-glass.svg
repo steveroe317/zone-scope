@@ -1,0 +1,10 @@
+<svg>
+  <!-- Magnifying Glass -->
+  <g id="magnifying-glass">
+    <circle cx="562" cy="436" r="227" fill="none" stroke="#474E56" stroke-width="38" />
+    <g transform="translate(562, 436) rotate(46)">
+      <rect x="235" y="-26" width="70" height="52" fill="#474E56" />
+      <rect x="295" y="-48" width="275" height="96" rx="42" fill="#474E56" />
+    </g>
+  </g>
+</svg>
