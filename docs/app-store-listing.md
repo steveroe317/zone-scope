@@ -73,3 +73,27 @@ on its own.
 ```
 zone 2,cardio,HRR,Karvonen,workout,watch,running,cycling,fitness,aerobic,threshold,endurance,bpm
 ```
+
+## App Review notes
+
+4,000 characters at most. Goes in the version page under App Review Information › Notes.
+Sign-in required: No. Replace `[DEMO VIDEO LINK]` with the video's URL before submitting.
+
+```
+ZoneScope needs Apple Health data to show anything. It reads workouts and the heart-rate samples recorded during them, usually from Apple Watch, and shows how much time was spent in each of five heart-rate training zones. It doesn't record workouts or measure heart rate itself.
+
+WHAT YOU WILL SEE ON A REVIEW DEVICE
+1. On first launch, the "Heart Rate Access Required" screen explains what the app reads and why. Tap "Grant Access" to open the Health permission sheet.
+2. If access is denied, or Health has no workouts with heart rate (likely on a review device, and always in the Simulator, which has no HealthKit data), the app shows "No Heart-Rate Workouts". iOS doesn't tell apps whether read access was denied, so this screen explains both causes, how to fix each, and has a "Check Again" button. This is expected behavior, not a bug.
+3. With heart-rate workouts in Health, the app shows Day, Week and Trends views (Overview and Trends on iPad). The demo video shows these on a device with real data:
+[DEMO VIDEO LINK]
+
+HEALTH DATA
+• Read-only: the app requests read access to Workouts, Heart Rate, Resting Heart Rate and Date of Birth, and writes nothing to Health. Date of birth is used only to estimate maximum heart rate (220 − age).
+• All processing happens on the device. The app has no network access, accounts, analytics, ads or third-party SDKs, and stores no health data in iCloud.
+• The App Store screenshots were made from built-in sample data in a development build and show the real app's screens. The sample data is not in the release build.
+
+The About screen (ⓘ button) explains how zones are calculated and includes a health disclaimer: the app is not a medical device and gives no medical advice.
+
+No account or sign-in is needed.
+```

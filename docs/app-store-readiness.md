@@ -176,6 +176,7 @@ Things App Review could reasonably reject or question.
       the EU
 - [ ] Review notes: Health data is required (Apple Watch heart-rate workouts), the Simulator shows
       nothing, access is read-only, and a link to a demo video
+      (drafted 2026-12-16 in `docs/app-store-listing.md`; the video link is still a placeholder)
 - [ ] What's New text: not needed for 1.0; later versions take it from `CHANGELOG.md`
 - [ ] TestFlight round on iPhone and iPad before submitting
 
