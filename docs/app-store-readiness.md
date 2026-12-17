@@ -44,9 +44,9 @@ icon, privacy manifest, export compliance, platform scoping and the release arch
 What remains is the reviewer's experience and the App Store Connect work:
 - **Empty app for reviewers:** a reviewer who denies access or has no Health data sees an empty
   app with nowhere to go.
-- **App Store Connect:** EU trader status and the review notes are not done, or not recorded
-  as done. The listing, screenshots, support URL, category, age rating and privacy label were
-  completed on 2026-12-16.
+- **App Store Connect:** only the review notes are left (drafted; the demo video isn't
+  recorded yet). The listing, screenshots, support URL, category, age rating, privacy label
+  and EU trader status (non-trader) were completed on 2026-12-16.
 
 Estimate: about 1 week of code (mostly the empty and denied states) plus the store-assets work.
 
@@ -79,12 +79,13 @@ Must be fixed before submission.
       needs its URL in App Store Connect. The URL is
       https://www.roedesigns.com/zone-scope/privacy-policy
       which is live and recorded in App Store Connect.
-- [ ] **App Store Connect metadata.** These are required to submit and are not recorded as done:
+- [x] **App Store Connect metadata.** *Done 2026-12-16.* These are required to submit:
       - ~~description, keywords and support URL~~ (done 2026-12-16);
       - ~~category (Health & Fitness)~~ (done 2026-12-16);
       - ~~the age-rating questionnaire, including the new content descriptors~~ (done 2026-12-16);
       - ~~the App Privacy label~~ (done 2026-12-16);
-      - EU trader status, if the app will be distributed in the EU.
+      - ~~EU trader status, if the app will be distributed in the EU~~ (done 2026-12-16:
+        non-trader).
 
       See the checklist below.
 - [x] **Version in App Store Connect.** *Fixed 2026-12-10: the App Store Connect version is
@@ -172,8 +173,8 @@ Things App Review could reasonably reject or question.
 - [x] Age-rating questionnaire, including "Shared Location" and "Dating and Relationships" (both No)
       (recorded 2026-12-16)
 - [x] Category: Health & Fitness (recorded 2026-12-16)
-- [ ] EU Digital Services Act trader status declared (trader or non-trader), if distributing in
-      the EU
+- [x] EU Digital Services Act trader status declared (trader or non-trader), if distributing in
+      the EU: **non-trader** (recorded 2026-12-16)
 - [ ] Review notes: Health data is required (Apple Watch heart-rate workouts), the Simulator shows
       nothing, access is read-only, and a link to a demo video
       (drafted 2026-12-16 in `docs/app-store-listing.md`; the video link is still a placeholder)
@@ -231,7 +232,7 @@ Not rejection-causing on their own, but still open:
    - ~~set the version to `1.0.0`~~ (done 2026-12-10);
    - ~~fill in the description, keywords, support URL, category, privacy label ("Data Not
      Collected") and age rating~~ (done 2026-12-16);
-   - declare EU trader status;
+   - ~~declare EU trader status~~ (done 2026-12-16: non-trader);
    - write the review notes.
 7. TestFlight on iPhone and iPad, then submit.
 8. After 1.0: accessibility, Dynamic Type, a settings screen, a string catalog and tests (see
