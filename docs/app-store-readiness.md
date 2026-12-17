@@ -44,8 +44,9 @@ icon, privacy manifest, export compliance, platform scoping and the release arch
 What remains is the reviewer's experience and the App Store Connect work:
 - **Empty app for reviewers:** a reviewer who denies access or has no Health data sees an empty
   app with nowhere to go.
-- **App Store Connect:** the listing is not done, or not recorded as done. Screenshots were
-  uploaded and the age rating and privacy label completed on 2026-12-16.
+- **App Store Connect:** EU trader status and the review notes are not done, or not recorded
+  as done. The listing, screenshots, support URL, category, age rating and privacy label were
+  completed on 2026-12-16.
 
 Estimate: about 1 week of code (mostly the empty and denied states) plus the store-assets work.
 
@@ -79,7 +80,7 @@ Must be fixed before submission.
       https://www.roedesigns.com/zone-scope/privacy-policy
       which is live and recorded in App Store Connect.
 - [ ] **App Store Connect metadata.** These are required to submit and are not recorded as done:
-      - description, keywords and support URL;
+      - ~~description, keywords and support URL~~ (done 2026-12-16);
       - ~~category (Health & Fitness)~~ (done 2026-12-16);
       - ~~the age-rating questionnaire, including the new content descriptors~~ (done 2026-12-16);
       - ~~the App Privacy label~~ (done 2026-12-16);
@@ -156,9 +157,9 @@ Things App Review could reasonably reject or question.
 | Item | Status | Note |
 |---|---|---|
 | Screenshots (each required size) | ✅ | 6.9" iPhone and 13" iPad. *Uploaded to App Store Connect 2026-12-16.* *Update 2026-12-12: candidate 13" iPad screenshots (Overview, weekly Trends with the inspector, daily Trends; 2064 × 2752, no alpha) were made in the iPad Pro 13" Simulator from the Debug sample data (`-ZoneScopeSampleData`, see `CLAUDE.md`), with the status bar at 9:41. They show made-up workouts, which is fine for screenshots as long as they show the real app. Retake them after any visible change. Candidate 6.9" iPhone screenshots (Week, Day, weekly Trends with a bar's callout, daily Trends; 1320 × 2868, no alpha) were made the same way in the iPhone 18 Pro Max Simulator on 2026-12-13. Both sets are in `appstore/`.* |
-| Description and keywords | ❌ | *Drafted 2026-12-16 in `docs/app-store-listing.md` (with subtitle and promotional text). The subtitle was entered in App Store Connect 2026-12-16; the description, keywords and promotional text are not yet entered.* |
+| Description and keywords | ✅ | *Drafted in `docs/app-store-listing.md` and entered in App Store Connect 2026-12-16, with the subtitle and promotional text.* |
 | Privacy policy URL | ✅ | https://www.roedesigns.com/zone-scope/privacy-policy, live and entered in App Store Connect (recorded 2026-12-10) |
-| Support URL | ✅ | https://www.roedesigns.com/zone-scope/support (also at https://sites.google.com/view/www-roedesigns-com/zone-scope/support), live and loads signed out (checked 2026-12-11). Source text in `docs/support.md`; contact `support@roedesigns.com`. Still to be entered in App Store Connect |
+| Support URL | ✅ | https://www.roedesigns.com/zone-scope/support (also at https://sites.google.com/view/www-roedesigns-com/zone-scope/support), live and loads signed out (checked 2026-12-11). Source text in `docs/support.md`; contact `support@roedesigns.com`. Entered in App Store Connect 2026-12-16 |
 | Age rating | ✅ | *Completed in App Store Connect 2026-12-16.* Likely 4+: no objectionable content, no user-generated content, no social or location features. Answer the full questionnaire, including the new descriptors (due 2027-01-12) |
 
 ## App Store Connect checklist
@@ -227,8 +228,9 @@ Not rejection-causing on their own, but still open:
    short demo video for the review notes.
 6. In App Store Connect:
    - ~~set the version to `1.0.0`~~ (done 2026-12-10);
-   - fill in the description, keywords, support URL, ~~category~~ (done 2026-12-16), ~~privacy label ("Data Not
-     Collected")~~ (done 2026-12-16), ~~age rating~~ (done 2026-12-16) and EU trader status;
+   - ~~fill in the description, keywords, support URL, category, privacy label ("Data Not
+     Collected") and age rating~~ (done 2026-12-16);
+   - declare EU trader status;
    - write the review notes.
 7. TestFlight on iPhone and iPad, then submit.
 8. After 1.0: accessibility, Dynamic Type, a settings screen, a string catalog and tests (see

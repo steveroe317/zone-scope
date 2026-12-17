@@ -3,6 +3,7 @@
 > **Note for maintainers:** this is the source text for the App Store Connect listing
 > (English). Keep it in step with what the app does (`README.md` "Features", `AboutView`) and
 > with `docs/support.md`. Paste each section into the matching App Store Connect field.
+> Entered in App Store Connect for 1.0.0 on 2026-12-16.
 
 ## Subtitle
 
