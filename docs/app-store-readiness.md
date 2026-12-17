@@ -80,7 +80,7 @@ Must be fixed before submission.
       which is live and recorded in App Store Connect.
 - [ ] **App Store Connect metadata.** These are required to submit and are not recorded as done:
       - description, keywords and support URL;
-      - category (Health & Fitness);
+      - ~~category (Health & Fitness)~~ (done 2026-12-16);
       - ~~the age-rating questionnaire, including the new content descriptors~~ (done 2026-12-16);
       - ~~the App Privacy label~~ (done 2026-12-16);
       - EU trader status, if the app will be distributed in the EU.
@@ -156,7 +156,7 @@ Things App Review could reasonably reject or question.
 | Item | Status | Note |
 |---|---|---|
 | Screenshots (each required size) | ✅ | 6.9" iPhone and 13" iPad. *Uploaded to App Store Connect 2026-12-16.* *Update 2026-12-12: candidate 13" iPad screenshots (Overview, weekly Trends with the inspector, daily Trends; 2064 × 2752, no alpha) were made in the iPad Pro 13" Simulator from the Debug sample data (`-ZoneScopeSampleData`, see `CLAUDE.md`), with the status bar at 9:41. They show made-up workouts, which is fine for screenshots as long as they show the real app. Retake them after any visible change. Candidate 6.9" iPhone screenshots (Week, Day, weekly Trends with a bar's callout, daily Trends; 1320 × 2868, no alpha) were made the same way in the iPhone 18 Pro Max Simulator on 2026-12-13. Both sets are in `appstore/`.* |
-| Description and keywords | ❌ | *Drafted 2026-12-16 in `docs/app-store-listing.md` (with subtitle and promotional text); not yet entered in App Store Connect.* |
+| Description and keywords | ❌ | *Drafted 2026-12-16 in `docs/app-store-listing.md` (with subtitle and promotional text). The subtitle was entered in App Store Connect 2026-12-16; the description, keywords and promotional text are not yet entered.* |
 | Privacy policy URL | ✅ | https://www.roedesigns.com/zone-scope/privacy-policy, live and entered in App Store Connect (recorded 2026-12-10) |
 | Support URL | ✅ | https://www.roedesigns.com/zone-scope/support (also at https://sites.google.com/view/www-roedesigns-com/zone-scope/support), live and loads signed out (checked 2026-12-11). Source text in `docs/support.md`; contact `support@roedesigns.com`. Still to be entered in App Store Connect |
 | Age rating | ✅ | *Completed in App Store Connect 2026-12-16.* Likely 4+: no objectionable content, no user-generated content, no social or location features. Answer the full questionnaire, including the new descriptors (due 2027-01-12) |
@@ -170,7 +170,7 @@ Things App Review could reasonably reject or question.
       manifest agrees) (recorded 2026-12-16)
 - [x] Age-rating questionnaire, including "Shared Location" and "Dating and Relationships" (both No)
       (recorded 2026-12-16)
-- [ ] Category: Health & Fitness
+- [x] Category: Health & Fitness (recorded 2026-12-16)
 - [ ] EU Digital Services Act trader status declared (trader or non-trader), if distributing in
       the EU
 - [ ] Review notes: Health data is required (Apple Watch heart-rate workouts), the Simulator shows
@@ -227,7 +227,7 @@ Not rejection-causing on their own, but still open:
    short demo video for the review notes.
 6. In App Store Connect:
    - ~~set the version to `1.0.0`~~ (done 2026-12-10);
-   - fill in the description, keywords, support URL, category, ~~privacy label ("Data Not
+   - fill in the description, keywords, support URL, ~~category~~ (done 2026-12-16), ~~privacy label ("Data Not
      Collected")~~ (done 2026-12-16), ~~age rating~~ (done 2026-12-16) and EU trader status;
    - write the review notes.
 7. TestFlight on iPhone and iPad, then submit.
