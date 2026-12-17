@@ -44,11 +44,10 @@ icon, privacy manifest, export compliance, platform scoping and the release arch
 What remains is the reviewer's experience and the App Store Connect work:
 - **Empty app for reviewers:** a reviewer who denies access or has no Health data sees an empty
   app with nowhere to go.
-- **App Store Connect:** screenshots, listing, privacy label and age rating
-  are not done, or not recorded as done.
+- **App Store Connect:** listing, privacy label and age rating
+  are not done, or not recorded as done. Screenshots were uploaded on 2026-12-16.
 
 Estimate: about 1 week of code (mostly the empty and denied states) plus the store-assets work.
-Screenshots need a real device with Health data, so they are the longest lead-time item.
 
 ## Blockers
 
@@ -70,9 +69,11 @@ Must be fixed before submission.
       - record a workout with an Apple Watch or another heart-rate source.
 
       Keep the "Rest Day" and "Rest Week" states for empty *past* periods once data exists.
-- [ ] **Screenshots.** At least one 6.9" iPhone screenshot (1320 × 2868, 1290 × 2796 or
+- [x] **Screenshots.** *Done 2026-12-16: the sets in `appstore/` (four 6.9" iPhone at
+      1320 × 2868, three 13" iPad at 2064 × 2752, no alpha) are uploaded to App Store Connect.
+      They were made in the Simulator from the Debug sample data and show the real app.*
+      At least one 6.9" iPhone screenshot (1320 × 2868, 1290 × 2796 or
       1260 × 2736) and one 13" iPad screenshot (2064 × 2752 or 2048 × 2732), with no alpha channel.
-      They must come from real devices with real Health data, because the Simulator has none.
 - [x] **Privacy policy URL.** Guidelines 5.1.1 and 5.1.3 require a privacy policy, and every app
       needs its URL in App Store Connect. The URL is
       https://www.roedesigns.com/zone-scope/privacy-policy
@@ -154,7 +155,7 @@ Things App Review could reasonably reject or question.
 
 | Item | Status | Note |
 |---|---|---|
-| Screenshots (each required size) | ❌ | 6.9" iPhone and 13" iPad. *Update 2026-12-12: candidate 13" iPad screenshots (Overview, weekly Trends with the inspector, daily Trends; 2064 × 2752, no alpha) were made in the iPad Pro 13" Simulator from the Debug sample data (`-ZoneScopeSampleData`, see `CLAUDE.md`), with the status bar at 9:41. They show made-up workouts, which is fine for screenshots as long as they show the real app. Retake them after any visible change. Candidate 6.9" iPhone screenshots (Week, Day, weekly Trends with a bar's callout, daily Trends; 1320 × 2868, no alpha) were made the same way in the iPhone 18 Pro Max Simulator on 2026-12-13. Both sets are in `appstore/`.* |
+| Screenshots (each required size) | ✅ | 6.9" iPhone and 13" iPad. *Uploaded to App Store Connect 2026-12-16.* *Update 2026-12-12: candidate 13" iPad screenshots (Overview, weekly Trends with the inspector, daily Trends; 2064 × 2752, no alpha) were made in the iPad Pro 13" Simulator from the Debug sample data (`-ZoneScopeSampleData`, see `CLAUDE.md`), with the status bar at 9:41. They show made-up workouts, which is fine for screenshots as long as they show the real app. Retake them after any visible change. Candidate 6.9" iPhone screenshots (Week, Day, weekly Trends with a bar's callout, daily Trends; 1320 × 2868, no alpha) were made the same way in the iPhone 18 Pro Max Simulator on 2026-12-13. Both sets are in `appstore/`.* |
 | Description and keywords | ❌ | Not drafted in the repo. `README.md` "Features" and `CHANGELOG.md` are good starting points |
 | Privacy policy URL | ✅ | https://www.roedesigns.com/zone-scope/privacy-policy, live and entered in App Store Connect (recorded 2026-12-10) |
 | Support URL | ✅ | https://www.roedesigns.com/zone-scope/support (also at https://sites.google.com/view/www-roedesigns-com/zone-scope/support), live and loads signed out (checked 2026-12-11). Source text in `docs/support.md`; contact `support@roedesigns.com`. Still to be entered in App Store Connect |
@@ -221,7 +222,7 @@ Not rejection-causing on their own, but still open:
    a fetch.
 4. *(Done: privacy policy hosted and recorded 2026-12-10; support page hosted 2026-12-11.)*
    *(Done 2026-12-11.)* Refresh the hosted privacy-policy page so it drops the maintainer note.
-5. Capture screenshots on a real iPhone (6.9") and iPad (13") with Health data, and record a
+5. *(Screenshots done: made from the sample data, uploaded 2026-12-16.)* Record a
    short demo video for the review notes.
 6. In App Store Connect:
    - ~~set the version to `1.0.0`~~ (done 2026-12-10);
