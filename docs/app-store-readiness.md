@@ -142,7 +142,7 @@ Things App Review could reasonably reject or question.
 | Item | Status | Note |
 |---|---|---|
 | Bundle ID / application ID | ✅ | `com.roedesigns.zonescope`; App ID registered with HealthKit (2026-11-20) |
-| Version / build number | ✅ | `1.0.0` (1); set once in `Config/Project-App.xcconfig`. App Store Connect version matches (recorded 2026-12-10) |
+| Version / build number | ✅ | `1.0.0`; set once in `Config/Project-App.xcconfig`. App Store Connect version matches (recorded 2026-12-10). *Build 1 was uploaded to TestFlight 2026-12-16; the build number is now 2, ready for the next upload.* |
 | App icon (all platforms) | ✅ | Icon Composer `AppIcon.icon` with a dark variant; compiled into `Assets.car`. The stray copy that put loose icon files in the bundle was removed 2026-12-10 |
 | Usage-description strings | ✅ | `NSHealthShareUsageDescription` names workouts, heart rate, resting heart rate and date of birth, and why (updated 2026-12-10). *Fixed 2026-12-16: the first TestFlight upload was rejected for a missing `NSHealthUpdateUsageDescription`, which App Store Connect requires for any HealthKit app, even a read-only one. It now says ZoneScope never writes to Health; iOS never shows it, since the app requests no write access.* No other permission-protected APIs are used |
 | Privacy manifest | ✅ | No tracking, no collected data, `UserDefaults` reason `CA92.1` for `@AppStorage`. No other required-reason APIs found (no file timestamps, system boot time, disk space or keyboard APIs) |
@@ -179,7 +179,8 @@ Things App Review could reasonably reject or question.
       nothing, access is read-only, and a link to a demo video
       (drafted 2026-12-16 in `docs/app-store-listing.md`; the video link is still a placeholder)
 - [ ] What's New text: not needed for 1.0; later versions take it from `CHANGELOG.md`
-- [ ] TestFlight round on iPhone and iPad before submitting
+- [ ] TestFlight round on iPhone and iPad before submitting (build 1.0.0 (1) uploaded 2026-12-16;
+      testing not yet recorded)
 
 ## Carried over from the 2026-08-15 assessment
 
@@ -234,6 +235,6 @@ Not rejection-causing on their own, but still open:
      Collected") and age rating~~ (done 2026-12-16);
    - ~~declare EU trader status~~ (done 2026-12-16: non-trader);
    - write the review notes.
-7. TestFlight on iPhone and iPad, then submit.
+7. TestFlight on iPhone and iPad (build 1 uploaded 2026-12-16), then submit.
 8. After 1.0: accessibility, Dynamic Type, a settings screen, a string catalog and tests (see
    "Carried over").
