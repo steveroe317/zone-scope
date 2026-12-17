@@ -144,7 +144,7 @@ Things App Review could reasonably reject or question.
 | Bundle ID / application ID | ✅ | `com.roedesigns.zonescope`; App ID registered with HealthKit (2026-11-20) |
 | Version / build number | ✅ | `1.0.0` (1); set once in `Config/Project-App.xcconfig`. App Store Connect version matches (recorded 2026-12-10) |
 | App icon (all platforms) | ✅ | Icon Composer `AppIcon.icon` with a dark variant; compiled into `Assets.car`. The stray copy that put loose icon files in the bundle was removed 2026-12-10 |
-| Usage-description strings | ✅ | `NSHealthShareUsageDescription` names workouts, heart rate, resting heart rate and date of birth, and why (updated 2026-12-10). No other permission-protected APIs are used |
+| Usage-description strings | ✅ | `NSHealthShareUsageDescription` names workouts, heart rate, resting heart rate and date of birth, and why (updated 2026-12-10). *Fixed 2026-12-16: the first TestFlight upload was rejected for a missing `NSHealthUpdateUsageDescription`, which App Store Connect requires for any HealthKit app, even a read-only one. It now says ZoneScope never writes to Health; iOS never shows it, since the app requests no write access.* No other permission-protected APIs are used |
 | Privacy manifest | ✅ | No tracking, no collected data, `UserDefaults` reason `CA92.1` for `@AppStorage`. No other required-reason APIs found (no file timestamps, system boot time, disk space or keyboard APIs) |
 | Export compliance key | ✅ | `ITSAppUsesNonExemptEncryption = false` in the built `Info.plist` |
 | Entitlements | ✅ | `com.apple.developer.healthkit` only; read-only (`toShare: []`), used by the app |

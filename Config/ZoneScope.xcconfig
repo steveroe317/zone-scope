@@ -32,6 +32,9 @@ LD_RUNPATH_SEARCH_PATHS = @executable_path/Frameworks
 GENERATE_INFOPLIST_FILE = YES
 INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO
 INFOPLIST_KEY_NSHealthShareUsageDescription = ZoneScope reads your workouts, heart rate, resting heart rate and date of birth to calculate the time you spend in each heart-rate zone. Your age is used only to estimate your maximum heart rate.
+// Required by App Store Connect for any HealthKit app, even read-only ones. ZoneScope never
+// requests write access (toShare: []), so iOS never shows this string.
+INFOPLIST_KEY_NSHealthUpdateUsageDescription = ZoneScope never writes to Apple Health. It only reads your workouts and heart-rate data to show the time you spend in each heart-rate zone.
 INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*] = YES
 INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*] = YES
 INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*] = YES

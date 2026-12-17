@@ -722,7 +722,9 @@ trigger no HealthKit access.
   (e.g., `accessPhase = .needsAuthorization`, empty results); there is no
   user-facing error state beyond the "unavailable"/"no data" empty states.
 - **Read-only entitlement.** The entitlements request HealthKit read access only
-  (`toShare: []`), matching the `NSHealthShareUsageDescription` string.
+  (`toShare: []`), matching the `NSHealthShareUsageDescription` string. The Info.plist
+  also has `NSHealthUpdateUsageDescription`, saying the app never writes: App Store Connect
+  rejects uploads of HealthKit apps without it, but iOS never shows it to a read-only app.
 
 ## Known gaps (from code review)
 
