@@ -44,9 +44,8 @@ icon, privacy manifest, export compliance, platform scoping and the release arch
 What remains is the reviewer's experience and the App Store Connect work:
 - **Empty app for reviewers:** a reviewer who denies access or has no Health data sees an empty
   app with nowhere to go.
-- **App Store Connect:** listing and privacy label
-  are not done, or not recorded as done. Screenshots were uploaded and the age rating
-  completed on 2026-12-16.
+- **App Store Connect:** the listing is not done, or not recorded as done. Screenshots were
+  uploaded and the age rating and privacy label completed on 2026-12-16.
 
 Estimate: about 1 week of code (mostly the empty and denied states) plus the store-assets work.
 
@@ -83,7 +82,7 @@ Must be fixed before submission.
       - description, keywords and support URL;
       - category (Health & Fitness);
       - ~~the age-rating questionnaire, including the new content descriptors~~ (done 2026-12-16);
-      - the App Privacy label;
+      - ~~the App Privacy label~~ (done 2026-12-16);
       - EU trader status, if the app will be distributed in the EU.
 
       See the checklist below.
@@ -167,8 +166,8 @@ Things App Review could reasonably reject or question.
 - [x] Developer Program membership on team `D566793B9V`, App ID registered, app record created
       (recorded 2026-11-20)
 - [x] App version is `1.0.0` (recorded 2026-12-10)
-- [ ] App Privacy label completed: **Data Not Collected** (nothing leaves the device; the privacy
-      manifest agrees)
+- [x] App Privacy label completed: **Data Not Collected** (nothing leaves the device; the privacy
+      manifest agrees) (recorded 2026-12-16)
 - [x] Age-rating questionnaire, including "Shared Location" and "Dating and Relationships" (both No)
       (recorded 2026-12-16)
 - [ ] Category: Health & Fitness
@@ -228,8 +227,8 @@ Not rejection-causing on their own, but still open:
    short demo video for the review notes.
 6. In App Store Connect:
    - ~~set the version to `1.0.0`~~ (done 2026-12-10);
-   - fill in the description, keywords, support URL, category, privacy label ("Data Not
-     Collected"), ~~age rating~~ (done 2026-12-16) and EU trader status;
+   - fill in the description, keywords, support URL, category, ~~privacy label ("Data Not
+     Collected")~~ (done 2026-12-16), ~~age rating~~ (done 2026-12-16) and EU trader status;
    - write the review notes.
 7. TestFlight on iPhone and iPad, then submit.
 8. After 1.0: accessibility, Dynamic Type, a settings screen, a string catalog and tests (see
