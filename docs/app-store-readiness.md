@@ -44,8 +44,9 @@ icon, privacy manifest, export compliance, platform scoping and the release arch
 What remains is the reviewer's experience and the App Store Connect work:
 - **Empty app for reviewers:** a reviewer who denies access or has no Health data sees an empty
   app with nowhere to go.
-- **App Store Connect:** listing, privacy label and age rating
-  are not done, or not recorded as done. Screenshots were uploaded on 2026-12-16.
+- **App Store Connect:** listing and privacy label
+  are not done, or not recorded as done. Screenshots were uploaded and the age rating
+  completed on 2026-12-16.
 
 Estimate: about 1 week of code (mostly the empty and denied states) plus the store-assets work.
 
@@ -78,10 +79,10 @@ Must be fixed before submission.
       needs its URL in App Store Connect. The URL is
       https://www.roedesigns.com/zone-scope/privacy-policy
       which is live and recorded in App Store Connect.
-- [ ] **App Store Connect metadata.** These are required to submit and none are recorded as done:
+- [ ] **App Store Connect metadata.** These are required to submit and are not recorded as done:
       - description, keywords and support URL;
       - category (Health & Fitness);
-      - the age-rating questionnaire, including the new content descriptors;
+      - ~~the age-rating questionnaire, including the new content descriptors~~ (done 2026-12-16);
       - the App Privacy label;
       - EU trader status, if the app will be distributed in the EU.
 
@@ -159,7 +160,7 @@ Things App Review could reasonably reject or question.
 | Description and keywords | ❌ | *Drafted 2026-12-16 in `docs/app-store-listing.md` (with subtitle and promotional text); not yet entered in App Store Connect.* |
 | Privacy policy URL | ✅ | https://www.roedesigns.com/zone-scope/privacy-policy, live and entered in App Store Connect (recorded 2026-12-10) |
 | Support URL | ✅ | https://www.roedesigns.com/zone-scope/support (also at https://sites.google.com/view/www-roedesigns-com/zone-scope/support), live and loads signed out (checked 2026-12-11). Source text in `docs/support.md`; contact `support@roedesigns.com`. Still to be entered in App Store Connect |
-| Age rating | ❌ | Likely 4+: no objectionable content, no user-generated content, no social or location features. Answer the full questionnaire, including the new descriptors (due 2027-01-12) |
+| Age rating | ✅ | *Completed in App Store Connect 2026-12-16.* Likely 4+: no objectionable content, no user-generated content, no social or location features. Answer the full questionnaire, including the new descriptors (due 2027-01-12) |
 
 ## App Store Connect checklist
 
@@ -168,7 +169,8 @@ Things App Review could reasonably reject or question.
 - [x] App version is `1.0.0` (recorded 2026-12-10)
 - [ ] App Privacy label completed: **Data Not Collected** (nothing leaves the device; the privacy
       manifest agrees)
-- [ ] Age-rating questionnaire, including "Shared Location" and "Dating and Relationships" (both No)
+- [x] Age-rating questionnaire, including "Shared Location" and "Dating and Relationships" (both No)
+      (recorded 2026-12-16)
 - [ ] Category: Health & Fitness
 - [ ] EU Digital Services Act trader status declared (trader or non-trader), if distributing in
       the EU
@@ -227,7 +229,7 @@ Not rejection-causing on their own, but still open:
 6. In App Store Connect:
    - ~~set the version to `1.0.0`~~ (done 2026-12-10);
    - fill in the description, keywords, support URL, category, privacy label ("Data Not
-     Collected"), age rating and EU trader status;
+     Collected"), ~~age rating~~ (done 2026-12-16) and EU trader status;
    - write the review notes.
 7. TestFlight on iPhone and iPad, then submit.
 8. After 1.0: accessibility, Dynamic Type, a settings screen, a string catalog and tests (see
